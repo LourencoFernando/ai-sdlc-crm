@@ -78,7 +78,8 @@ describe('the delete dialog', () => {
     ).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(screen.getByText('/contacts', { selector: 'output' })).toBeInTheDocument();
+    // The router can commit the new path a render after the dialog closes.
+    expect(await screen.findByText('/contacts', { selector: 'output' })).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'DELETE' && c.path === '/contacts/10')).toBe(true);
   });
 
