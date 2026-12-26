@@ -5,5 +5,5 @@
 - **D3** Moving to Won or Lost sets the close date to today. It can be edited afterwards. Won and Lost deals are no longer open. A won or lost deal that is reopened keeps its close date, which the user can edit.
 - **D4** A deal is **late** when it's open (not Won or Lost) and its close date is before today. A late deal shows a red "Late" pill in the table and on its pipeline card, and its close date is in Alert red.
 - **D5** Table columns: Name, Organization, Main contact, Stage, Value, Probability, Expected revenue (value × probability), Close date. Search covers name, organization and contact.
-- **D6** Deal page: the details, links to the organization and main contact, and the timeline.
+- **D6** Deal page: the details, who added it (U9), links to the organization and main contact, and the timeline.
 - **D7** Every change of stage, from the form or the board, adds a timeline entry, "Moved from Proposal to Negotiation", dated today, which also appears in the dashboard's recent activity.

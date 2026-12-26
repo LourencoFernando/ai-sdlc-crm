@@ -4,21 +4,26 @@
 
 | Table | Columns |
 |-------|---------|
-| `organizations` | `id`, `name`, `website`, `industry`, `notes`, `created_at`, `updated_at` |
-| `contacts` | `id`, `first_name`, `last_name`, `email` (unique when not null), `phone`, `job_title`, `organization_id` (nullable FK), `status` (`lead`, `qualified`, `customer`), `created_at`, `updated_at` |
-| `deals` | `id`, `name`, `organization_id` (FK, required), `contact_id` (nullable FK), `stage` (`new`, `qualified`, `proposal`, `negotiation`, `won`, `lost`), `value` (integer dollars), `probability` (integer 0–100), `close_date` (date), `position` (integer, order within its stage), `created_at`, `updated_at` |
-| `activities` | `id`, `kind` (`note`, `call`, `email`, `stage_change`), `contact_id` (nullable FK), `deal_id` (nullable FK), `description`, `occurred_on` (date), `follow_up_on` (nullable date), `done` (bool), `from_stage`, `to_stage` (stage changes only), `created_at`, `updated_at` |
+| `users` | `id` (the person's id in Supabase Auth), `name`, `created_at`, `updated_at` |
+| `organizations` | `id`, `name`, `website`, `industry`, `notes`, `added_by_id` (FK, required), `updated_by_id` (FK, required), `created_at`, `updated_at` |
+| `contacts` | `id`, `first_name`, `last_name`, `email` (unique when not null), `phone`, `job_title`, `organization_id` (nullable FK), `status` (`lead`, `qualified`, `customer`), `added_by_id` (FK, required), `updated_by_id` (FK, required), `created_at`, `updated_at` |
+| `deals` | `id`, `name`, `organization_id` (FK, required), `contact_id` (nullable FK), `stage` (`new`, `qualified`, `proposal`, `negotiation`, `won`, `lost`), `value` (integer dollars), `probability` (integer 0–100), `close_date` (date), `position` (integer, order within its stage), `added_by_id` (FK, required), `updated_by_id` (FK, required), `created_at`, `updated_at` |
+| `activities` | `id`, `kind` (`note`, `call`, `email`, `stage_change`), `contact_id` (nullable FK), `deal_id` (nullable FK), `description`, `occurred_on` (date), `follow_up_on` (nullable date), `done` (bool), `from_stage`, `to_stage` (stage changes only), `added_by_id` (FK, required), `updated_by_id` (FK, required), `created_at`, `updated_at` |
 
+- A row in `users` is added when someone gives their name (U6). `added_by_id` and `updated_by_id` point to it, and rows in `users` are never deleted. Emails and passwords stay in Supabase Auth. The "Sample data" person has a fixed id that Supabase never gives out, and the sample data loads by itself only while `users` and the records are all empty (G4). The SQLite migration credits any records already in a local database to "Sample data", because nobody was signed in when they were added.
 - An activity must have a contact, a deal or both. `stage_change` activities have a deal, no contact and no follow-up.
 - The stage probabilities live in one shared constant in the backend, which the API also exposes so the frontend never has its own copy.
 - Indexes on every foreign key, on `deals (stage, position)` and on `activities (follow_up_on, done)`.
 
 ## API
 
-Everything is under `/api` and uses JSON. Field names in requests and responses are camelCase (`organizationId`, `closeDate`, `followUpOn`), and Prisma maps them to the snake_case columns in the Data model with `@map`. Errors return `{"detail": ..., "fields": {"email": "Already used by Dana Reyes"}}` with status 409 for a conflict and 422 for an invalid field. A global exception filter produces this shape, and the validation pipe uses 422 rather than Nest's default 400.
+Everything is under `/api` and uses JSON. Every route needs a signed-in person's token in the `Authorization: Bearer` header: 401 without a valid one, unknown routes included, and 403 until the person has given their name, except on `/api/me`. Organizations, contacts, deals and activities come with `addedBy` and `updatedBy`, each `{id, name}`, and any sent in a request are ignored. Field names in requests and responses are camelCase (`organizationId`, `closeDate`, `followUpOn`), and Prisma maps them to the snake_case columns in the Data model with `@map`. Errors return `{"detail": ..., "fields": {"email": "Already used by Dana Reyes"}}` with status 409 for a conflict and 422 for an invalid field. A global exception filter produces this shape, and the validation pipe uses 422 rather than Nest's default 400.
 
 | Method and path | Purpose |
 |-----------------|---------|
+| `GET /api/me` | The signed-in person's name and email; the name is null until they give it |
+| `PUT /api/me` | `{name}`: saves the signed-in person's own name, the first time and when they change it |
+| `GET /api/search?q=` | Up to 5 organizations, contacts and deals each, with the total matches of each (F1–F4) |
 | `GET /api/meta` | Stages, their probabilities and the industry list |
 | `GET/POST /api/organizations`, `GET/PATCH/DELETE /api/organizations/{id}` | Organizations, with counts and open pipeline in the list |
 | `GET /api/organizations/{id}/delete-preview` | What deleting would do: the blocking deals, or the contacts to be unlinked |

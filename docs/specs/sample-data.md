@@ -4,3 +4,4 @@
 - **S2** Deals at every stage: won and lost spread over the last 12 months, so every month on the charts has data; open deals closing over the next 4 months; and 3 to 5 open deals running late.
 - **S3** Activities spread over the past year, with about 8 follow-ups due soon, 5 overdue and some done. Each deal that isn't New has stage-change entries that match its stage.
 - **S4** Names, companies, values and descriptions read as realistic B2B sales. Every date is relative to the day the seed runs, so "due soon" and "running late" never go stale.
+- **S5** Every sample record is added by a person named "Sample data", who can't sign in.
