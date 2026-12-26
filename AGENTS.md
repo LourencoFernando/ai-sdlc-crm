@@ -2,13 +2,14 @@
 
 ## Where to find things
 
-- `docs/spec.md`: read this first. It describes the whole product as it stands today and is the authority on how it behaves.
+- `docs/spec.md`: read this first. It summarizes the whole product as it stands today and indexes the area files.
+- `docs/specs/<area>.md`: the detail, one file per area. Read only the ones the current change touches. With `docs/spec.md`, they are the authority on how the product behaves.
 - `docs/changes/<branch name>/`: one folder per change, named after its branch, with `intent.md` (why and what) and `plan.md` (how). Read only the folder for the current branch; the other folders are past changes and aren't current.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards every change follows
 - `docs/STATUS.md`: what's done so far
 
-When a change alters what the product does, update `docs/spec.md` to match in the same branch.
+When a change alters what the product does, update every area file it affects in the same change, and `docs/spec.md` too if its summary or index no longer matches.
 
 Update `docs/STATUS.md` when you finish a piece of work
 

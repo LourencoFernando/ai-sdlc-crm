@@ -1,4 +1,4 @@
-Each finished change is listed under Progress, and its intent and plan are in `docs/changes/<branch name>/`. `docs/spec.md` describes the product as it stands.
+Each finished change is listed under Progress, and its intent and plan are in `docs/changes/<branch name>/`. `docs/spec.md` summarizes the product as it stands, with the detail in `docs/specs/`.
 
 ## How to run Accountable
 
@@ -78,3 +78,4 @@ The data lives in `data/accountable.db`. Set `ACCOUNTABLE_DB` to use another fil
   - ui-check's screenshots landed in the repo root, because the Playwright MCP server was still running from before `--output-dir` was added to `.mcp.json` (found by ui-check; the agent now always names the `.playwright-mcp/` folder).
   - The frontend test for deleting a contact from its own page read the path straight after the dialog closed and failed once on timing (found by the Stop hook's `check:quick`).
   - A scripted edit left a trailing blank line in `ci.yml` (found by Prettier).
+- 2026-12-26: Split `docs/spec.md` by product area. It is now a short summary with an index, and the detail is in one file per area in `docs/specs/`, with the same wording and requirement IDs. `AGENTS.md`, `docs/REVIEW.md` and the two subagents now point to the area files. No product code changed.

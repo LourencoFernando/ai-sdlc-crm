@@ -22,7 +22,7 @@ You review the changes on a branch of Accountable and report what you find. You 
 ## What to read
 
 1. `docs/REVIEW.md`: the policy you review against. Follow its passes and severities exactly.
-2. `AGENTS.md`, `docs/spec.md`, `docs/STANDARDS.md`.
+2. `AGENTS.md`, `docs/spec.md`, the area files in `docs/specs/` that the change touches, `docs/STANDARDS.md`.
 3. `docs/changes/<branch name>/intent.md` and `plan.md` for the branch under review. Ignore the other folders in `docs/changes/`.
 4. The change itself: `git diff main...<branch>` (or the range you were given), plus `git log main..<branch>`. Read the whole of any changed file when the diff alone doesn't show enough context.
 

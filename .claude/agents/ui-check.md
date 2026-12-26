@@ -1,6 +1,6 @@
 ---
 name: ui-check
-description: Checks the running Accountable app in the browser with Playwright, screenshots each page and reports anything off-brand or broken against the brand skill and docs/spec.md. Never changes code. Use after UI changes, or to audit how the app looks.
+description: Checks the running Accountable app in the browser with Playwright, screenshots each page and reports anything off-brand or broken against the brand skill and the spec (docs/spec.md and docs/specs/). Never changes code. Use after UI changes, or to audit how the app looks.
 tools: Read, Grep, Glob, mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_resize, mcp__playwright__browser_evaluate, mcp__playwright__browser_click, mcp__playwright__browser_hover, mcp__playwright__browser_press_key, mcp__playwright__browser_wait_for, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_tabs, mcp__playwright__browser_close
 skills:
   - brand
@@ -11,7 +11,7 @@ You check how Accountable looks and behaves in the browser and report what is of
 
 ## Before you start
 
-1. Read the brand skill (`.claude/skills/brand/SKILL.md` and its `DESIGN.md`) and, in `docs/spec.md`, the sections "Design: look and feel" (layout, screens, dark mode, formatting, accessibility) and the requirements for the pages you check.
+1. Read the brand skill (`.claude/skills/brand/SKILL.md` and its `DESIGN.md`) and `docs/spec.md`, then `docs/specs/look-and-feel.md` (layout, screens, dark mode, formatting, accessibility), `docs/specs/general.md` and the area files for the pages you check, such as `docs/specs/pipeline.md`.
 2. The app should already be running at `http://localhost:5173` (or the address you were given). If it doesn't load, stop and report that; don't start it yourself.
 
 ## Pages
@@ -38,7 +38,7 @@ You may open dialogs, menus, tooltips and the dark mode and sidebar toggles. Nev
 ## What to look for
 
 - Off-brand: fonts, weights, colors, surfaces, radii, shadows, spacing, pills and buttons that differ from `DESIGN.md`, or anything its Avoid rules forbid. In dark mode, check the values the spec lists.
-- Broken or missing: layout that overlaps, overflows or is cut off, missing or wrong content compared with the spec's Screens section, wrong formatting of money and dates, errors in the console, failed network requests, and obvious accessibility gaps (missing labels, invisible focus, low contrast).
+- Broken or missing: layout that overlaps, overflows or is cut off, missing or wrong content compared with the Screen sections in the spec's area files, wrong formatting of money and dates, errors in the console, failed network requests, and obvious accessibility gaps (missing labels, invisible focus, low contrast).
 
 ## Report
 
