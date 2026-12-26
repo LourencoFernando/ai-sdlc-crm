@@ -46,5 +46,7 @@ describe('formatting', () => {
   it('makes initials', () => {
     expect(initials('Dana Reyes')).toBe('DR');
     expect(initials('Cher')).toBe('C');
+    expect(initials(' ana  maria de souza ')).toBe('AS');
+    expect(initials('')).toBe('');
   });
 });

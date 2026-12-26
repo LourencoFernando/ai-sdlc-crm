@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
+import { chooseTheme, openUserMenu } from './theme';
 
 // Token values from tokens.css, as the browser reports them.
 const LIGHT_CANVAS = 'rgb(245, 246, 248)';
@@ -15,22 +16,19 @@ const DARK = {
 
 const html = (page: Page) => page.locator('html');
 const body = (page: Page) => page.locator('body');
-const darkSwitch = (page: Page) => page.getByRole('switch', { name: 'Dark mode' });
 
 async function turnDarkOn(page: Page) {
-  await darkSwitch(page).click();
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'true');
+  await chooseTheme(page, 'Dark');
   await expect(html(page)).toHaveAttribute('data-theme', 'dark');
 }
 
 test('opens in light mode when nothing is saved (G11)', async ({ page }) => {
   await page.goto('/');
   await expect(html(page)).toHaveAttribute('data-theme', 'light');
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'false');
   await expect(body(page)).toHaveCSS('background-color', LIGHT_CANVAS);
 });
 
-test('the switch turns dark mode on and off, and the choice is remembered after a reload (criterion 2)', async ({
+test('dark mode can be chosen and left again, and the choice is remembered after a reload (criterion 2)', async ({
   page,
 }) => {
   await page.goto('/');
@@ -39,23 +37,25 @@ test('the switch turns dark mode on and off, and the choice is remembered after 
 
   await page.reload();
   await expect(html(page)).toHaveAttribute('data-theme', 'dark');
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'true');
   await expect(body(page)).toHaveCSS('background-color', DARK.canvas);
 
-  await darkSwitch(page).click();
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'false');
+  await chooseTheme(page, 'Light');
   await page.reload();
   await expect(html(page)).toHaveAttribute('data-theme', 'light');
   await expect(body(page)).toHaveCSS('background-color', LIGHT_CANVAS);
 });
 
-test('the keyboard works the switch', async ({ page }) => {
+test('the keyboard works the theme choice (U12)', async ({ page }) => {
   await page.goto('/');
-  await darkSwitch(page).focus();
-  await page.keyboard.press('Space');
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('button', { name: /^Your menu/ }).focus();
   await page.keyboard.press('Enter');
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByRole('menuitemradio', { name: 'Light' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await expect(html(page)).toHaveAttribute('data-theme', 'light');
 });
 
 test('switching does not reload the page', async ({ page }) => {
@@ -107,12 +107,20 @@ test('every screen follows dark mode (G8, G11)', async ({ page }) => {
   await expect(page.locator('.panel').first()).toHaveCSS('background-color', DARK.surface);
 });
 
-test('dialogs, tooltips, toasts and charts follow dark mode', async ({ page }) => {
+test('dialogs, menus, tooltips, toasts and charts follow dark mode', async ({ page }) => {
   await page.goto('/');
   await turnDarkOn(page);
 
   // A chart gridline on the dashboard.
   await expect(page.locator('.recharts-cartesian-grid line').first()).toHaveCSS('stroke', DARK.divider);
+
+  // The user menu and the search results.
+  await openUserMenu(page);
+  await expect(page.getByRole('menu')).toHaveCSS('background-color', DARK.raised);
+  await page.keyboard.press('Escape');
+  await page.getByRole('combobox').fill('an');
+  await expect(page.locator('.search-pop')).toHaveCSS('background-color', DARK.raised);
+  await page.keyboard.press('Escape');
 
   // A dialog, rendered in a portal outside the app's root.
   await page.getByRole('button', { name: 'New deal' }).first().click();
@@ -139,16 +147,4 @@ test('dialogs, tooltips, toasts and charts follow dark mode', async ({ page }) =
   const toast = page.locator('.toast').filter({ hasText: 'Organization saved' });
   await expect(toast).toHaveCSS('background-color', DARK.inverse);
   await expect(toast).toHaveCSS('color', DARK.onInverse);
-});
-
-test('the switch works from the collapsed sidebar, and both choices are remembered', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Collapse menu' }).click();
-  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCSS('width', '72px');
-
-  await turnDarkOn(page);
-  await page.reload();
-  await expect(html(page)).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCSS('width', '72px');
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'true');
 });

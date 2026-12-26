@@ -58,7 +58,9 @@ describe('the search box (F1–F7)', () => {
     const deals = screen.getByRole('group', { name: 'Deals' });
     expect(within(deals).getByRole('option')).toHaveTextContent('Acme renewalAcmeProposal');
     expect(within(deals).getByText('1 of 12 shown. Type more to narrow it down.')).toBeInTheDocument();
-    expect(screen.getAllByRole('status')[0]).toHaveTextContent('Contacts: 1. Deals: 1 of 12 shown.');
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent(
+      'Organizations: 1. Contacts: 1. Deals: 1 of 12 shown. Type more to narrow it down.',
+    );
   });
 
   it('leaves out a group with nothing in it', async () => {

@@ -54,10 +54,12 @@ async function targetPoint(page: Page, target: Target, id: number) {
   }
   if ('header' in target) return (await center(col.locator('.column-head'))) as { x: number; y: number };
   const head = (await col.locator('.column-head').boundingBox())!;
-  const cards = col.locator('[data-deal-id]');
-  const count = await cards.count();
-  if ('empty' in target || count === 0) return { x: head.x + head.width / 2, y: head.y + head.height + 60 };
-  const last = (await cards.nth(count - 1).boundingBox())!;
+  // Measured in one step, because cards move while dragging, and without the dragged card's own place,
+  // which would push the target further down each time it's measured.
+  const last = await col
+    .locator(`[data-deal-id]:not([data-deal-id="${id}"])`)
+    .evaluateAll((els) => els.at(-1)?.getBoundingClientRect().toJSON() as DOMRect | undefined);
+  if ('empty' in target || !last) return { x: head.x + head.width / 2, y: head.y + head.height + 60 };
   return { x: last.x + last.width / 2, y: last.y + last.height + 40 };
 }
 

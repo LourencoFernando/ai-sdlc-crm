@@ -256,6 +256,7 @@
 }
 .recent-meta .added-by {
   flex: none;
+  font-weight: var(--font-weight-regular);
 }
 
 @media (max-width: 1440px) {

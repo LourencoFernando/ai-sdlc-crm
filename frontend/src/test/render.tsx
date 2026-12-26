@@ -3,6 +3,7 @@ import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { Tooltip } from 'radix-ui';
+import { ThemeProvider } from '../app/ThemeProvider';
 import { ToastProvider } from '../app/toasts';
 import { createQueryClient } from '../app/query-client';
 import { SessionContext } from '../auth/session';
@@ -11,11 +12,13 @@ import { readySession } from './session';
 export function Providers({ children, client }: { children: ReactNode; client: QueryClient }) {
   return (
     <QueryClientProvider client={client}>
-      <SessionContext.Provider value={readySession}>
-        <Tooltip.Provider>
-          <ToastProvider>{children}</ToastProvider>
-        </Tooltip.Provider>
-      </SessionContext.Provider>
+      <ThemeProvider>
+        <SessionContext.Provider value={readySession}>
+          <Tooltip.Provider>
+            <ToastProvider>{children}</ToastProvider>
+          </Tooltip.Provider>
+        </SessionContext.Provider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

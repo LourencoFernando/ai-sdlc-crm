@@ -223,4 +223,4 @@ const nothing = (text: string) => `Nothing matches "${text}".`;
 const more = ({ results, total }: Group) => `${results.length} of ${total} shown. Type more to narrow it down.`;
 
 const summary = (groups: Group[]) =>
-  groups.map((g) => `${g.label}: ${g.total > g.results.length ? more(g) : g.total}`).join('. ');
+  groups.map((g) => `${g.label}: ${g.total > g.results.length ? more(g) : `${g.total}.`}`).join(' ');

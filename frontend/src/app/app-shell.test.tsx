@@ -76,10 +76,12 @@ describe('forms from anywhere', () => {
 });
 
 describe('layout', () => {
-  it('has the search box in the top bar, and leaves the page alone when a search fails', async () => {
+  it('has the search box and the user menu in the top bar, and leaves the page alone when a search fails', async () => {
     mockFetch({ 'GET /meta': () => ({ body: meta }), 'GET /search': () => 'network' });
     renderApp(<Layout />);
-    const box = within(screen.getByRole('banner')).getByRole('combobox');
+    const topBar = within(screen.getByRole('banner'));
+    expect(topBar.getByRole('button', { name: 'Your menu, Dana Reyes' })).toHaveTextContent('DR');
+    const box = topBar.getByRole('combobox');
     fireEvent.change(box, { target: { value: 'acme' } });
     expect(await screen.findByText("Search didn't work. Try again.")).toBeInTheDocument();
     expect(screen.queryByText(/Can't reach Accountable/)).not.toBeInTheDocument();

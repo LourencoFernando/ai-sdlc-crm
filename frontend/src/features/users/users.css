@@ -1,0 +1,36 @@
+/* The user menu in the top bar (docs/specs/users.md) */
+.user-button {
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.user-menu {
+  width: 240px;
+}
+.user-who {
+  padding: 6px 10px;
+}
+.user-name {
+  font-weight: var(--font-weight-medium);
+}
+.menu-line {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--color-divider);
+}
+.menu-label {
+  padding: 4px 10px;
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+}
+.menu-check {
+  display: flex;
+  margin-left: auto;
+}
+.menu-check svg {
+  color: var(--color-violet-text);
+}
