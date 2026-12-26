@@ -1231,6 +1231,9 @@ th.right .th-sort {
 .btn-danger-outline:hover {
   background: var(--color-alert-wash);
 }
+.record-added-by {
+  margin-top: var(--spacing-16);
+}
 .record-head .page-title {
   overflow-wrap: anywhere;
 }

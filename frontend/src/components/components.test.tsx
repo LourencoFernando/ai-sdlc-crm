@@ -63,16 +63,20 @@ describe('small display components', () => {
     expect(onChange).toHaveBeenCalledWith('a');
   });
 
-  it('edits and deletes from the row actions, with a tooltip naming the action', async () => {
+  it('edits and deletes from the row actions', async () => {
     const onEdit = vi.fn();
     const onDelete = vi.fn();
     renderApp(<RowActions name="Acme" onEdit={onEdit} onDelete={onDelete} />);
-    await userEvent.hover(screen.getByRole('button', { name: 'Edit Acme' }));
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Edit Acme');
     await userEvent.click(screen.getByRole('button', { name: 'Edit Acme' }));
     await userEvent.click(screen.getByRole('button', { name: 'Delete Acme' }));
     expect(onEdit).toHaveBeenCalledOnce();
     expect(onDelete).toHaveBeenCalledOnce();
+  });
+
+  it('names a row action in a tooltip', async () => {
+    renderApp(<RowActions name="Acme" onEdit={() => {}} onDelete={() => {}} />);
+    await userEvent.hover(screen.getByRole('button', { name: 'Edit Acme' }));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Edit Acme');
   });
 });
 
@@ -184,7 +188,7 @@ describe('ConfirmDelete (T5, X1)', () => {
   });
 
   it.each([
-    [new UnreachableError(), "Couldn't delete. Can't reach Accountable. Check that it's running."],
+    [new UnreachableError(), "Couldn't delete. Can't reach Accountable. Check your internet connection."],
     [new ApiError(409, 'Acme has deals'), 'Acme has deals'],
     [new Error('boom'), "Couldn't delete. Try again."],
   ])('says why a delete failed (%s)', async (error, message) => {

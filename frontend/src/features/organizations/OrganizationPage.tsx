@@ -28,6 +28,7 @@ export function OrganizationPage() {
         <RecordHeader
           back={{ to: '/organizations', label: 'Organizations' }}
           title={org.name}
+          addedBy={org.addedBy}
           onEdit={() => forms.openOrganization(org)}
           onDelete={() => forms.confirmDelete({ kind: 'organization', record: org })}
         >

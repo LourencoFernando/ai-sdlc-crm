@@ -5,16 +5,19 @@ import { Tooltip } from 'radix-ui';
 import { createQueryClient } from './query-client';
 import { ToastProvider } from './toasts';
 import { router } from './router';
+import { SessionGate } from '../auth/SessionGate';
 
 export function App() {
   const [client] = useState(createQueryClient);
   return (
     <QueryClientProvider client={client}>
-      <Tooltip.Provider delayDuration={300}>
-        <ToastProvider>
-          <RouterProvider router={router} />
-        </ToastProvider>
-      </Tooltip.Provider>
+      <SessionGate>
+        <Tooltip.Provider delayDuration={300}>
+          <ToastProvider>
+            <RouterProvider router={router} />
+          </ToastProvider>
+        </Tooltip.Provider>
+      </SessionGate>
     </QueryClientProvider>
   );
 }

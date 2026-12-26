@@ -249,6 +249,14 @@
 .recent-body p {
   font-weight: var(--font-weight-medium);
 }
+.recent-body .recent-meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-8);
+}
+.recent-meta .added-by {
+  flex: none;
+}
 
 @media (max-width: 1440px) {
   .stage-block {

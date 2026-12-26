@@ -1,7 +1,8 @@
 import { test as base, expect } from '@playwright/test';
+import { dana, signInDirectly, type AuthSession } from './people';
 
 /**
- * Every test starts from fresh sample data, and fails on a console error or on any request that leaves localhost (G2, G8).
+ * Every test starts signed in as Dana, from fresh sample data, and fails on a console error or on any request that leaves localhost (G2, G8).
  */
 export const API_URL = 'http://127.0.0.1:3101';
 
@@ -11,13 +12,43 @@ export function localToday(now = new Date()): string {
   return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
 
-export const test = base.extend<{ guard: void; allowedErrors: RegExp[] }>({
+/** The app's addresses: the shared one, and those of the tests that run their own. */
+const ORIGINS = [5174, 5181, 5182].map((port) => `http://localhost:${port}`);
+
+interface Fixtures {
+  guard: void;
+  allowedErrors: RegExp[];
+  signedIn: boolean;
+}
+
+/** Dana's session, made once for all the tests. */
+let session: Promise<AuthSession> | undefined;
+const danasSession = () => (session ??= signInDirectly(dana));
+
+export const test = base.extend<Fixtures>({
+  /** Turn off for a test that starts on the sign-in screen. */
+  signedIn: [true, { option: true }],
+  storageState: async ({ signedIn }, use) => {
+    const localStorage = [{ name: 'accountable.session', value: JSON.stringify(await danasSession()) }];
+    await use({ cookies: [], origins: signedIn ? ORIGINS.map((origin) => ({ origin, localStorage })) : [] });
+  },
+  /** Asks the backend directly, always as Dana. */
+  request: async ({ playwright }, use) => {
+    const { access_token: token } = await danasSession();
+    const context = await playwright.request.newContext({
+      extraHTTPHeaders: { Authorization: `Bearer ${token}` },
+    });
+    await use(context);
+    await context.dispose();
+  },
   /** Console errors a test causes on purpose, such as a move the server is made to refuse. */
   allowedErrors: [[], { option: true }],
   guard: [
     async ({ page, request, allowedErrors }, use) => {
       // Fresh sample data for every test.
-      const reset = await request.post(`${API_URL}/api/test/reset`, { data: { today: localToday() } });
+      const reset = await request.post(`${API_URL}/api/test/reset`, {
+        data: { today: localToday(), people: [{ id: dana.id, name: dana.name }] },
+      });
       expect(reset.status(), 'reset the test database').toBe(204);
 
       const problems: string[] = [];

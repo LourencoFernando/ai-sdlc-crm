@@ -1,0 +1,22 @@
+/* Signing in and giving a name (docs/specs/users.md) */
+.auth {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-24);
+}
+.auth-panel {
+  width: 400px;
+  display: grid;
+  gap: var(--spacing-16);
+}
+.auth-form {
+  display: grid;
+  gap: var(--spacing-16);
+}
+.auth-form .btn-primary {
+  width: 100%;
+}
+.auth-link {
+  justify-self: center;
+}

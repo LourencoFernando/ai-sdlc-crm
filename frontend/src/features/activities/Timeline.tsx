@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { ArrowRight, Mail, MoreHorizontal, Pencil, Phone, StickyNote, Trash2 } from 'lucide-react';
 import type { Activity } from '../../api/types';
 import { formatDate, relativeDay } from '../../lib/format';
+import { AddedBy } from '../../components/AddedBy';
 import { EmptyState } from '../../components/EmptyState';
 import { useForms } from '../../app/forms';
 import { FollowUpCheckbox, FollowUpPill } from './FollowUp';
@@ -41,6 +42,8 @@ export function Timeline({ activities, today, on }: { activities: Activity[]; to
                 <time dateTime={a.occurredOn}>
                   {relativeDay(a.occurredOn, today) ?? formatDate(a.occurredOn, today)}
                 </time>
+                <span aria-hidden="true">·</span>
+                <AddedBy person={a.addedBy} />
                 {other && (
                   <>
                     <span aria-hidden="true">·</span>

@@ -5,12 +5,24 @@ export interface Ref {
   name: string;
 }
 
+/** Someone on the team, by name. */
+export interface PersonRef {
+  id: string;
+  name: string;
+}
+
+/** Who added a record and who last changed it (U8). */
+export interface Credited {
+  addedBy: PersonRef;
+  updatedBy: PersonRef;
+}
+
 export interface Meta {
   stages: { key: Stage; label: string; probability: number }[];
   industries: string[];
 }
 
-export interface Organization {
+export interface Organization extends Credited {
   id: number;
   name: string;
   website: string | null;
@@ -26,7 +38,7 @@ export interface OrganizationRow extends Organization {
   openPipeline: number;
 }
 
-export interface ContactSummary {
+export interface ContactSummary extends Credited {
   id: number;
   name: string;
   firstName: string;
@@ -43,7 +55,7 @@ export interface OrganizationDetail extends Organization {
   deals: Deal[];
 }
 
-export interface Contact {
+export interface Contact extends Credited {
   id: number;
   firstName: string;
   lastName: string;
@@ -61,7 +73,7 @@ export interface ContactDetail extends Contact {
   deals: Deal[];
 }
 
-export interface Deal {
+export interface Deal extends Credited {
   id: number;
   name: string;
   organizationId: number;
@@ -77,7 +89,7 @@ export interface Deal {
   updatedAt: string;
 }
 
-export interface Activity {
+export interface Activity extends Credited {
   id: number;
   kind: ActivityKind | 'stage_change';
   description: string;

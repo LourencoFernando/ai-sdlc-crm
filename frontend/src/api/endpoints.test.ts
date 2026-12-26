@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from './endpoints';
 import { ApiError, UnreachableError, isUnreachable, request } from './client';
+import { me } from './me';
+import { readyAuth } from '../test/session';
 
 let fetchMock: ReturnType<typeof vi.fn>;
 
@@ -19,6 +21,7 @@ function lastCall() {
 }
 
 beforeEach(() => {
+  readyAuth.signOut.mockClear();
   fetchMock = vi.fn();
   vi.stubGlobal('fetch', fetchMock);
 });
@@ -107,6 +110,8 @@ describe('the endpoints', () => {
     ['dealTimeline', () => api.dealTimeline(5), 'GET', '/api/deals/5/timeline', undefined],
     ['createActivity', () => api.createActivity(activity), 'POST', '/api/activities', activity],
     ['updateActivity', () => api.updateActivity(6, { done: true }), 'PATCH', '/api/activities/6', { done: true }],
+    ['me', () => me.get(), 'GET', '/api/me', undefined],
+    ['saveName', () => me.saveName('Dana Reyes'), 'PUT', '/api/me', { name: 'Dana Reyes' }],
     ['dashboard', () => api.dashboard('2026-11-25'), 'GET', '/api/dashboard?today=2026-11-25', undefined],
   ])('%s sends %s %s', async (_name, call, method, url, body) => {
     answer(200, { ok: true });
@@ -127,13 +132,16 @@ describe('the endpoints', () => {
 });
 
 describe('request', () => {
-  it('sends JSON with a content type only when there is a body', async () => {
+  it('sends the token, and JSON with a content type only when there is a body', async () => {
     answer(200, {});
     await request('GET', '/meta');
-    expect(fetchMock.mock.calls[0][1].headers).toBeUndefined();
+    expect(fetchMock.mock.calls[0][1].headers).toEqual({ Authorization: 'Bearer a-token' });
     answer(200, {});
     await request('POST', '/organizations', { name: 'Acme' });
-    expect(fetchMock.mock.calls[1][1].headers).toEqual({ 'Content-Type': 'application/json' });
+    expect(fetchMock.mock.calls[1][1].headers).toEqual({
+      Authorization: 'Bearer a-token',
+      'Content-Type': 'application/json',
+    });
   });
 
   it('turns a refusal into an ApiError with its detail, fields and body', async () => {
@@ -159,7 +167,7 @@ describe('request', () => {
     const error: unknown = await request('GET', '/meta').catch((e) => e);
     expect(error).toBeInstanceOf(UnreachableError);
     expect(isUnreachable(error)).toBe(true);
-    expect(error).toHaveProperty('message', "Can't reach Accountable. Check that it's running.");
+    expect(error).toHaveProperty('message', "Can't reach Accountable. Check your internet connection.");
   });
 
   it.each([502, 404])('says the backend is unreachable when a proxy answers %i without JSON', async (status) => {
@@ -175,6 +183,35 @@ describe('request', () => {
   it('resolves with nothing for a successful answer without JSON', async () => {
     answer(200, 'fine', 'text/plain');
     await expect(request('GET', '/meta')).resolves.toBeUndefined();
+  });
+
+  it("says the backend is unreachable when it can't reach the database", async () => {
+    answer(503, { detail: "Can't reach the database" });
+    await expect(request('GET', '/meta')).rejects.toBeInstanceOf(UnreachableError);
+  });
+
+  it('renews a refused token once and sends the request again', async () => {
+    readyAuth.renew.mockResolvedValueOnce('a-new-token');
+    answer(401, { detail: 'Sign in to continue' });
+    answer(200, { ok: true });
+    await expect(request('GET', '/meta')).resolves.toEqual({ ok: true });
+    expect(fetchMock.mock.calls[1][1].headers).toEqual({ Authorization: 'Bearer a-new-token' });
+    expect(readyAuth.signOut).not.toHaveBeenCalled();
+  });
+
+  it('ends the session when the new token is refused too', async () => {
+    readyAuth.renew.mockResolvedValueOnce('a-new-token');
+    answer(401, { detail: 'Sign in to continue' });
+    answer(401, { detail: 'Sign in to continue' });
+    await expect(request('GET', '/meta')).rejects.toMatchObject({ status: 401 });
+    expect(readyAuth.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't end the session when the sign-in service can't be reached to renew it", async () => {
+    readyAuth.renew.mockRejectedValueOnce(new Error('offline'));
+    answer(401, { detail: 'Sign in to continue' });
+    await expect(request('GET', '/meta')).rejects.toBeInstanceOf(UnreachableError);
+    expect(readyAuth.signOut).not.toHaveBeenCalled();
   });
 
   it('is not unreachable for other errors', () => {

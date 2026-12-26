@@ -33,6 +33,7 @@ export function ContactPage() {
           back={{ to: '/contacts', label: 'Contacts' }}
           title={name}
           pills={<StatusPill status={contact.status} />}
+          addedBy={contact.addedBy}
           onEdit={() => forms.openContact(contact)}
           onDelete={() => forms.confirmDelete({ kind: 'contact', record: contact })}
         >

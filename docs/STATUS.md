@@ -5,10 +5,11 @@ Each finished change is listed under Progress, and its intent and plan are in `d
 You need [Node.js](https://nodejs.org) 24 or later (Node 26 is the target; the build is tested on Node 24) and, for the end-to-end tests only, Google Chrome.
 
 1. Install once: `npm install` in the repo folder. Only better-sqlite3 and Prisma are allowed to run install scripts (see `allowScripts` in `package.json`).
-2. Start: `npm run dev`. It prints "Accountable is running. Open http://localhost:5173 in your browser." The first start creates `data/accountable.db` and fills it with sample data.
+2. Start: `npm run dev`. It prints the address and a made-up email and password to sign in with, because development has a sign-in of its own (`scripts/auth-stand-in.mjs`). The first start creates `data/accountable.db` and fills it with sample data. When an update changes the database, a copy of the old file is kept beside it first.
 3. Reset to fresh sample data: `npm run seed`. It works while the app is running; refresh the browser afterwards.
 4. Run every test: `npm test` (backend Jest and Supertest, frontend Vitest, then Playwright in Chrome). The tests use databases of their own in the system's temp folder, so your data is never touched.
 5. Run every check: `npm run check` (Prettier, ESLint, tsc, gitleaks and `npm test` with 80% unit coverage); `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting. gitleaks must be installed (`brew install gitleaks` on a Mac).
+6. Run the built app against Supabase: `npm run build`, then `npm start`. They read `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from `.env`, and `npm start` applies any new migrations first. `npm run dev:supabase` is for working on the code with the team's real records; it never applies migrations. Nothing else reads `.env`.
 
 The data lives in `data/accountable.db`. Set `ACCOUNTABLE_DB` to use another file.
 
@@ -79,3 +80,4 @@ The data lives in `data/accountable.db`. Set `ACCOUNTABLE_DB` to use another fil
   - The frontend test for deleting a contact from its own page read the path straight after the dialog closed and failed once on timing (found by the Stop hook's `check:quick`).
   - A scripted edit left a trailing blank line in `ci.yml` (found by Prettier).
 - 2026-12-26: Split `docs/spec.md` by product area. It is now a short summary with an index, and the detail is in one file per area in `docs/specs/`, with the same wording and requirement IDs. `AGENTS.md`, `docs/REVIEW.md` and the two subagents now point to the area files. No product code changed.
+- 2026-12-26: Multi-user phase 1 (sign-in and the database) done. Two Prisma schemas with the same models, SQLite for development and the tests and Postgres for Supabase, with row level security on every table. Every route needs a token and, apart from the person's own, a name. The browser shows the sign-in screen, asks for a name the first time, and renews and ends sessions. Every organization, contact, deal and activity records who added it and who last changed it. Moving a card shifts the others with one query for each column. New commands: `npm start`, `npm run dev:supabase` and `npm run build`. Not tried against a real Postgres yet: that is phase 4.

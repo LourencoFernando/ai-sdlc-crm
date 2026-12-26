@@ -10,7 +10,8 @@ export function handleSaveError<T extends FieldValues>(
   setError: UseFormSetError<T>,
   fieldNames: string[],
 ): string | null {
-  if (isUnreachable(error)) return "Your changes weren't saved. Can't reach Accountable. Check that it's running.";
+  if (isUnreachable(error))
+    return "Your changes weren't saved. Can't reach Accountable. Check your internet connection.";
   if (error instanceof ApiError) {
     let placed = false;
     for (const [field, message] of Object.entries(error.fields)) {

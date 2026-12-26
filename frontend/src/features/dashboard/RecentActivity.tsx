@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import type { Dashboard } from '../../api/types';
+import { AddedBy } from '../../components/AddedBy';
 import { EmptyState } from '../../components/EmptyState';
 import { formatDate, relativeDay } from '../../lib/format';
 import { KindBadge } from '../activities/Timeline';
 
-/** The 10 newest activities and stage changes, each linking to its record (B7). */
+/** The 10 newest activities and stage changes, each with who added it and a link to its record (B7). */
 export function RecentActivity({ data }: { data: Dashboard }) {
   return (
     <section className="panel" aria-labelledby="recent-title">
@@ -26,11 +27,14 @@ export function RecentActivity({ data }: { data: Dashboard }) {
                 <KindBadge kind={a.kind} />
                 <div className="recent-body">
                   <p className="truncate">{a.description}</p>
-                  {link && (
-                    <Link to={link.to} className="small">
-                      {link.name}
-                    </Link>
-                  )}
+                  <p className="recent-meta">
+                    {link && (
+                      <Link to={link.to} className="small truncate">
+                        {link.name}
+                      </Link>
+                    )}
+                    <AddedBy person={a.addedBy} />
+                  </p>
                 </div>
                 <time className="muted small nowrap" dateTime={a.occurredOn}>
                   {relativeDay(a.occurredOn, data.today) ?? formatDate(a.occurredOn, data.today)}

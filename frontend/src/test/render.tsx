@@ -5,13 +5,17 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { Tooltip } from 'radix-ui';
 import { ToastProvider } from '../app/toasts';
 import { createQueryClient } from '../app/query-client';
+import { SessionContext } from '../auth/session';
+import { readySession } from './session';
 
 export function Providers({ children, client }: { children: ReactNode; client: QueryClient }) {
   return (
     <QueryClientProvider client={client}>
-      <Tooltip.Provider>
-        <ToastProvider>{children}</ToastProvider>
-      </Tooltip.Provider>
+      <SessionContext.Provider value={readySession}>
+        <Tooltip.Provider>
+          <ToastProvider>{children}</ToastProvider>
+        </Tooltip.Provider>
+      </SessionContext.Provider>
     </QueryClientProvider>
   );
 }

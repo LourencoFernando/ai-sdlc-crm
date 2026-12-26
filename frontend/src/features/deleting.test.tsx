@@ -114,7 +114,7 @@ describe('the delete dialog', () => {
     open({ kind: 'activity', record: { id: 1, description: 'Called' } }, { 'DELETE /activities/1': () => 'network' });
     await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      "Couldn't delete. Can't reach Accountable. Check that it's running.",
+      "Couldn't delete. Can't reach Accountable. Check your internet connection.",
     );
   });
 });

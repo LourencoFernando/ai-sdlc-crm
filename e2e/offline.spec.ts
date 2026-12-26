@@ -29,7 +29,7 @@ test("stopping the backend shows Can't reach Accountable, and Retry recovers (G9
   await form.getByLabel('Last name').fill('Here');
   await form.getByRole('button', { name: 'Add contact' }).click();
   await expect(form.getByRole('alert')).toHaveText(
-    "Your changes weren't saved. Can't reach Accountable. Check that it's running.",
+    "Your changes weren't saved. Can't reach Accountable. Check your internet connection.",
   );
   await expect(form.getByLabel('First name')).toHaveValue('Still');
   await form.getByRole('button', { name: 'Cancel' }).click();
@@ -37,9 +37,9 @@ test("stopping the backend shows Can't reach Accountable, and Retry recovers (G9
 
   // Loading another screen shows the message instead of an empty page.
   await page.getByRole('link', { name: 'Deals', exact: true }).click();
-  await expect(page.getByText("Can't reach Accountable. Check that it's running.")).toBeVisible();
+  await expect(page.getByText("Can't reach Accountable. Check your internet connection.")).toBeVisible();
   await page.getByRole('button', { name: 'Retry' }).click();
-  await expect(page.getByText("Can't reach Accountable. Check that it's running.")).toBeVisible();
+  await expect(page.getByText("Can't reach Accountable. Check your internet connection.")).toBeVisible();
 
   await backend.start();
   await page.getByRole('button', { name: 'Retry' }).click();

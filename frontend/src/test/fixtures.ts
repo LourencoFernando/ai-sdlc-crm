@@ -12,7 +12,12 @@ export const meta: Meta = {
   industries: ['Software', 'Retail', 'Other'],
 };
 
-const stamp = { createdAt: '2026-11-01T00:00:00Z', updatedAt: '2026-11-01T00:00:00Z' };
+const dana = { id: 'dana', name: 'Dana Reyes' };
+const noah = { id: 'noah', name: 'Noah Kim' };
+/** Added by one person and changed by another, so tests can tell the two apart. */
+export const credited = { addedBy: noah, updatedBy: dana };
+
+const stamp = { createdAt: '2026-11-01T00:00:00Z', updatedAt: '2026-11-01T00:00:00Z', ...credited };
 
 export const organizations: OrganizationRow[] = [
   {

@@ -60,6 +60,7 @@ describe('a timeline', () => {
     const entries = within(screen.getByRole('list', { name: 'Timeline' })).getAllByRole('listitem');
     expect(within(entries[0]).getByText('Today')).toBeInTheDocument();
     expect(within(entries[0]).getByRole('link', { name: 'Fleet telematics' })).toHaveAttribute('href', '/deals/5');
+    expect(within(entries[0]).getByText('Added by Noah Kim')).toBeInTheDocument();
     expect(within(entries[1]).getByText('Yesterday')).toBeInTheDocument();
     expect(within(entries[1]).queryByRole('link')).not.toBeInTheDocument();
     expect(within(entries[2]).getByText('Feb 3, 2025')).toBeInTheDocument();

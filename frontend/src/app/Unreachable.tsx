@@ -12,7 +12,7 @@ export function Unreachable() {
   async function retry() {
     setTrying(true);
     try {
-      await request('GET', '/meta');
+      await request('GET', '/me');
       setUnreachable(false);
       await client.refetchQueries({ type: 'active' });
     } catch {
@@ -26,8 +26,8 @@ export function Unreachable() {
     <div className="page unreachable">
       <div className="panel" role="alert">
         <span className="logo-mark" aria-hidden="true" />
-        <h1 className="dialog-title">Can't reach Accountable. Check that it's running.</h1>
-        <p className="muted">Start it with npm run dev, then try again. Nothing you typed has been lost.</p>
+        <h1 className="dialog-title">Can't reach Accountable. Check your internet connection.</h1>
+        <p className="muted">Nothing you typed has been lost.</p>
         <button type="button" className="btn btn-primary" onClick={retry} disabled={trying}>
           <RefreshCw aria-hidden="true" />
           {trying ? 'Trying…' : 'Retry'}

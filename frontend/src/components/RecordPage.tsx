@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ChevronLeft, Pencil, Trash2 } from 'lucide-react';
+import { AddedBy } from './AddedBy';
 import { Button } from './Button';
+import type { PersonRef } from '../api/types';
 import { ApiError } from '../api/client';
 import { NotFound } from '../app/NotFound';
 import { PanelSkeleton } from './Skeleton';
@@ -15,11 +17,12 @@ export function Fact({ label, children }: { label: string; children: ReactNode }
   );
 }
 
-/** The header panel of a record page: back link, title with pills, Edit and Delete, and key facts. */
+/** The header panel of a record page: back link, title with pills, Edit and Delete, key facts and who added it. */
 export function RecordHeader({
   back,
   title,
   pills,
+  addedBy,
   onEdit,
   onDelete,
   children,
@@ -27,6 +30,7 @@ export function RecordHeader({
   back: { to: string; label: string };
   title: string;
   pills?: ReactNode;
+  addedBy: PersonRef;
   onEdit: () => void;
   onDelete: () => void;
   children: ReactNode;
@@ -52,6 +56,9 @@ export function RecordHeader({
           </div>
         </div>
         {children}
+        <p className="record-added-by">
+          <AddedBy person={addedBy} />
+        </p>
       </section>
     </>
   );

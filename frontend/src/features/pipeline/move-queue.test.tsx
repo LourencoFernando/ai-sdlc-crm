@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api, keys } from '../../api/endpoints';
 import type { Deal } from '../../api/types';
 import { createQueryClient } from '../../app/query-client';
+import { credited } from '../../test/fixtures';
 import { Providers } from '../../test/render';
 import { useMoveQueue, type Move } from './move-queue';
 
@@ -23,6 +24,7 @@ function deal(id: number, stage: Deal['stage'], position: number): Deal {
     position,
     createdAt: '',
     updatedAt: '',
+    ...credited,
   };
 }
 

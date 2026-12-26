@@ -34,7 +34,7 @@ export function ConfirmDelete({
     } catch (e) {
       setError(
         isUnreachable(e)
-          ? "Couldn't delete. Can't reach Accountable. Check that it's running."
+          ? "Couldn't delete. Can't reach Accountable. Check your internet connection."
           : e instanceof ApiError
             ? e.detail
             : "Couldn't delete. Try again.",

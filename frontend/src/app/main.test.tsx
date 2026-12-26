@@ -10,6 +10,7 @@ describe('the app', () => {
 
   it('starts, says when a page does not exist, and opens the dashboard and the deal form', async () => {
     mockFetch({
+      'GET /me': () => ({ body: { id: 'dana', name: 'Dana Reyes', email: 'dana@accountable.example' } }),
       'GET /meta': () => ({ body: meta }),
       'GET /dashboard': () => ({ status: 404, body: { detail: 'Not found' } }),
       'GET /organizations': () => ({ body: organizations }),
