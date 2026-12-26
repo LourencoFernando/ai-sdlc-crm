@@ -1,4 +1,4 @@
-import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -76,6 +76,15 @@ describe('forms from anywhere', () => {
 });
 
 describe('layout', () => {
+  it('has the search box in the top bar, and leaves the page alone when a search fails', async () => {
+    mockFetch({ 'GET /meta': () => ({ body: meta }), 'GET /search': () => 'network' });
+    renderApp(<Layout />);
+    const box = within(screen.getByRole('banner')).getByRole('combobox');
+    fireEvent.change(box, { target: { value: 'acme' } });
+    expect(await screen.findByText("Search didn't work. Try again.")).toBeInTheDocument();
+    expect(screen.queryByText(/Can't reach Accountable/)).not.toBeInTheDocument();
+  });
+
   it("hides the page and shows the message when the backend can't be reached", async () => {
     mockFetch({ 'GET /meta': () => 'network' });
     const router = createMemoryRouter([{ element: <Layout />, children: [{ path: '/', element: <p>The page</p> }] }]);

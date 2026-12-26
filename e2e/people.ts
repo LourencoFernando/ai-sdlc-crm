@@ -1,9 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 import madeUpPeople from '../scripts/made-up-people.json';
+import { PORTS } from './ports';
 
 /** The local stand-in for Supabase Auth, started by playwright.config.ts. */
-export const AUTH_PORT = 3191;
-export const AUTH_URL = `http://127.0.0.1:${AUTH_PORT}`;
+export const AUTH_URL = `http://127.0.0.1:${PORTS.auth}`;
 
 /** What the frontend needs to use the stand-in. */
 export const AUTH_ENV = { SUPABASE_URL: AUTH_URL, SUPABASE_PUBLISHABLE_KEY: 'local' };

@@ -1,10 +1,11 @@
 import { test as base, expect } from '@playwright/test';
 import { dana, signInDirectly, type AuthSession } from './people';
+import { PORTS } from './ports';
 
 /**
  * Every test starts signed in as Dana, from fresh sample data, and fails on a console error or on any request that leaves localhost (G2, G8).
  */
-export const API_URL = 'http://127.0.0.1:3101';
+export const API_URL = `http://127.0.0.1:${PORTS.api}`;
 
 /** Today on this computer, as the browser sees it. */
 export function localToday(now = new Date()): string {
@@ -13,7 +14,7 @@ export function localToday(now = new Date()): string {
 }
 
 /** The app's addresses: the shared one, and those of the tests that run their own. */
-const ORIGINS = [5174, 5181, 5182].map((port) => `http://localhost:${port}`);
+const ORIGINS = [PORTS.web, PORTS.persistence.web, PORTS.offline.web].map((port) => `http://localhost:${port}`);
 
 interface Fixtures {
   guard: void;

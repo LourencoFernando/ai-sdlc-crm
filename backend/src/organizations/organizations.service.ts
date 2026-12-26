@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Person } from '../auth/person';
 import { PrismaService } from '../prisma/prisma.service';
 import { ApiError } from '../common/api-error';
+import { byLastName, byName } from '../domain/names';
 import { OPEN_STAGES } from '../domain/stages';
 import { organizationDeleteEffect } from '../domain/delete-effects';
 import { CreateOrganizationDto, UpdateOrganizationDto } from './organization.dto';
@@ -21,7 +22,7 @@ export class OrganizationsService {
 
   async list() {
     const rows = await this.prisma.organization.findMany({
-      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      orderBy: { id: 'asc' },
       omit: peopleIds,
       include: {
         ...peopleInclude,
@@ -29,7 +30,7 @@ export class OrganizationsService {
         deals: { where: { stage: { in: OPEN_STAGES } }, select: { value: true } },
       },
     });
-    return rows.map(({ _count, deals, ...org }) => ({
+    return rows.sort(byName).map(({ _count, deals, ...org }) => ({
       ...org,
       contactCount: _count.contacts,
       openDealCount: deals.length,
@@ -43,12 +44,12 @@ export class OrganizationsService {
       omit: peopleIds,
       include: {
         ...peopleInclude,
-        contacts: { orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }], select: contactSummarySelect },
+        contacts: { orderBy: { id: 'asc' }, select: contactSummarySelect },
         deals: { orderBy: [{ closeDate: 'asc' }, { id: 'asc' }], omit: peopleIds, include: dealListInclude },
       },
     });
     if (!org) throw ApiError.notFound('Organization');
-    return { ...org, contacts: org.contacts.map(toContactSummary), deals: org.deals.map(toDealView) };
+    return { ...org, contacts: org.contacts.sort(byLastName).map(toContactSummary), deals: org.deals.map(toDealView) };
   }
 
   create(dto: CreateOrganizationDto, person: Person) {
@@ -94,10 +95,10 @@ export class OrganizationsService {
 
   private async effect(db: Pick<PrismaService, 'deal' | 'contact'>, id: number) {
     const [deals, contacts] = await Promise.all([
-      db.deal.findMany({ where: { organizationId: id }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+      db.deal.findMany({ where: { organizationId: id }, select: { id: true, name: true }, orderBy: { id: 'asc' } }),
       db.contact.findMany({ where: { organizationId: id }, select: { id: true } }),
     ]);
-    return organizationDeleteEffect({ deals, contactIds: contacts.map((c) => c.id) });
+    return organizationDeleteEffect({ deals: deals.sort(byName), contactIds: contacts.map((c) => c.id) });
   }
 
   private async mustExist(id: number): Promise<void> {

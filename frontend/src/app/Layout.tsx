@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router';
 import { Sidebar } from './Sidebar';
+import { TopBar } from './TopBar';
 import { useSidebarCollapsed } from './sidebar-state';
 import { useTheme } from './theme-state';
 import { useUnreachable } from './connection';
@@ -28,6 +29,7 @@ function Shell() {
         dark={theme === 'dark'}
         onToggleDark={toggleTheme}
       />
+      <TopBar />
       {unreachable && <Unreachable />}
       <main hidden={unreachable}>
         <Outlet />

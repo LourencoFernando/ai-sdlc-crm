@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Person } from '../auth/person';
 import { PrismaService } from '../prisma/prisma.service';
 import { ApiError } from '../common/api-error';
+import { byLastName, byName } from '../domain/names';
 import { contactDeleteEffect } from '../domain/delete-effects';
 import { addedNow, dealListInclude, peopleIds, peopleInclude, toDealView } from '../common/views';
 import { CONTACT_STATUSES, ContactStatus, CreateContactDto, UpdateContactDto } from './contact.dto';
@@ -17,12 +18,13 @@ export class ContactsService {
     if (status !== undefined && status !== '' && !CONTACT_STATUSES.includes(status as ContactStatus)) {
       throw ApiError.invalid({ status: 'Choose lead, qualified or customer' });
     }
-    return this.prisma.contact.findMany({
+    const contacts = await this.prisma.contact.findMany({
       where: status ? { status } : undefined,
-      orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }],
+      orderBy: { id: 'asc' },
       omit: peopleIds,
       include: contactInclude,
     });
+    return contacts.sort(byLastName);
   }
 
   async get(id: number) {
@@ -105,12 +107,13 @@ export class ContactsService {
   }
 
   /** The deals that would lose this contact as main contact if it moved to `organizationId`. */
-  private dealsLosingContact(db: Db, id: number, organizationId: number | null) {
-    return db.deal.findMany({
+  private async dealsLosingContact(db: Db, id: number, organizationId: number | null) {
+    const deals = await db.deal.findMany({
       where: { contactId: id, ...(organizationId === null ? {} : { organizationId: { not: organizationId } }) },
       select: { id: true, name: true },
-      orderBy: { name: 'asc' },
+      orderBy: { id: 'asc' },
     });
+    return deals.sort(byName);
   }
 
   private async effect(db: Pick<PrismaService, 'activity' | 'deal'>, id: number) {

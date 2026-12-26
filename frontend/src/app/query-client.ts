@@ -5,8 +5,8 @@ import { setUnreachable } from './connection';
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     queryCache: new QueryCache({
-      onError: (error) => {
-        if (isUnreachable(error)) setUnreachable(true);
+      onError: (error, query) => {
+        if (isUnreachable(error) && !query.meta?.ownMessage) setUnreachable(true);
       },
       onSuccess: () => setUnreachable(false),
     }),
