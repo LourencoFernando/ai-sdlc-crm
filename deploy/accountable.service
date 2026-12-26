@@ -1,0 +1,35 @@
+# Runs Accountable on the droplet. Goes in /etc/systemd/system/, then:
+#   systemctl daemon-reload && systemctl enable accountable
+# `npm run deploy` starts it. Its messages: journalctl -u accountable
+
+[Unit]
+Description=Accountable
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=accountable
+Group=accountable
+WorkingDirectory=/opt/accountable/current
+ExecStart=/opt/accountable/node/bin/node scripts/start.mjs
+Environment=PORT=3100
+# DATABASE_URL and SUPABASE_URL. Only the accountable user can read it, and no release contains it.
+Environment=ACCOUNTABLE_ENV_FILE=/opt/accountable/.env
+# Prisma's own check for updates, which has no use here.
+Environment=CHECKPOINT_DISABLE=1
+
+# Starts at boot, and again after a crash.
+Restart=always
+RestartSec=5
+
+# The droplet runs other apps, so this one can't take their memory, and is the first to go if it runs out.
+MemoryMax=512M
+OOMScoreAdjust=500
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
