@@ -3,6 +3,18 @@
  * activity looks the same wherever it appears.
  */
 
+/** Who added a record and who last changed it, by name (U8, U9). */
+export const peopleInclude = {
+  addedBy: { select: { id: true, name: true } },
+  updatedBy: { select: { id: true, name: true } },
+} as const;
+
+/** The raw ids, left out of responses because `addedBy` and `updatedBy` carry them. */
+export const peopleIds = { addedById: true, updatedById: true } as const;
+
+/** What a new record saves about the person adding it, who is also the last to change it. */
+export const addedNow = (person: { id: string }) => ({ addedById: person.id, updatedById: person.id });
+
 export const contactSummarySelect = {
   id: true,
   firstName: true,
@@ -12,6 +24,7 @@ export const contactSummarySelect = {
   jobTitle: true,
   status: true,
   organizationId: true,
+  ...peopleInclude,
 } as const;
 
 export function toContactSummary<T extends { firstName: string; lastName: string }>(c: T) {
@@ -21,6 +34,7 @@ export function toContactSummary<T extends { firstName: string; lastName: string
 export const dealListInclude = {
   organization: { select: { id: true, name: true } },
   contact: { select: { id: true, firstName: true, lastName: true } },
+  ...peopleInclude,
 } as const;
 
 export function toDealView<T extends { contact: { id: number; firstName: string; lastName: string } | null }>(d: T) {
@@ -33,6 +47,7 @@ export function toDealView<T extends { contact: { id: number; firstName: string;
 export const activityInclude = {
   contact: { select: { id: true, firstName: true, lastName: true } },
   deal: { select: { id: true, name: true } },
+  ...peopleInclude,
 } as const;
 
 export function toActivityView<

@@ -1,4 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { CurrentUser } from '../auth/current-user';
+import type { Person } from '../auth/person';
 import { IdPipe } from '../common/id.pipe';
 import { ApiError } from '../common/api-error';
 import { CreateContactDto, UpdateContactDto } from './contact.dto';
@@ -14,8 +16,8 @@ export class ContactsController {
   }
 
   @Post()
-  create(@Body() dto: CreateContactDto) {
-    return this.contacts.create(dto);
+  create(@Body() dto: CreateContactDto, @CurrentUser() person: Person) {
+    return this.contacts.create(dto, person);
   }
 
   @Get(':id')
@@ -24,8 +26,8 @@ export class ContactsController {
   }
 
   @Patch(':id')
-  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateContactDto) {
-    return this.contacts.update(id, dto);
+  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateContactDto, @CurrentUser() person: Person) {
+    return this.contacts.update(id, dto, person);
   }
 
   @Get(':id/organization-change-preview')
@@ -45,7 +47,7 @@ export class ContactsController {
 
   @Delete(':id')
   @HttpCode(204)
-  delete(@Param('id', IdPipe) id: number) {
-    return this.contacts.delete(id);
+  delete(@Param('id', IdPipe) id: number, @CurrentUser() person: Person) {
+    return this.contacts.delete(id, person);
   }
 }

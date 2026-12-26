@@ -3,7 +3,7 @@ import type { Response } from 'express';
 
 /**
  * Turns every error into `{detail, fields?}`. Bad input is 422 rather than 400,
- * a conflict is 409, and anything unexpected is a plain 500.
+ * a conflict is 409, a database that can't be reached 503 (G9), and anything unexpected is a plain 500.
  */
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
@@ -39,6 +39,12 @@ export class ApiExceptionFilter implements ExceptionFilter {
       return;
     }
 
+    if (isDatabaseUnreachable(exception)) {
+      this.logger.error(`Can't reach the database: ${(exception as Error).message}`);
+      res.status(HttpStatus.SERVICE_UNAVAILABLE).json({ detail: "Can't reach the database" });
+      return;
+    }
+
     this.logger.error(exception instanceof Error ? (exception.stack ?? exception.message) : String(exception));
     res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ detail: 'Something went wrong' });
   }
@@ -46,4 +52,11 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
 function isPrismaError(e: unknown, code: string): boolean {
   return typeof e === 'object' && e !== null && (e as { code?: unknown }).code === code;
+}
+
+/** Can't connect, timed out, connection closed, and no free connection in time. */
+const UNREACHABLE = ['P1001', 'P1002', 'P1008', 'P1017', 'P2024'];
+
+function isDatabaseUnreachable(e: unknown): boolean {
+  return UNREACHABLE.some((code) => isPrismaError(e, code));
 }

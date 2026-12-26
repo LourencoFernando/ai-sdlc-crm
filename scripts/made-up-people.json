@@ -1,0 +1,14 @@
+[
+  {
+    "id": "5e1b0f1c-3c1d-4b43-9a4e-6d1c5d1f0a01",
+    "email": "dana@accountable.example",
+    "password": "made-up-dana",
+    "name": "Dana Reyes"
+  },
+  {
+    "id": "5e1b0f1c-3c1d-4b43-9a4e-6d1c5d1f0a02",
+    "email": "noah@accountable.example",
+    "password": "made-up-noah",
+    "name": null
+  }
+]

@@ -1,4 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { CurrentUser } from '../auth/current-user';
+import type { Person } from '../auth/person';
 import { IdPipe } from '../common/id.pipe';
 import { CreateDealDto, MoveDealDto, UpdateDealDto } from './deal.dto';
 import { DealsService } from './deals.service';
@@ -13,8 +15,8 @@ export class DealsController {
   }
 
   @Post()
-  create(@Body() dto: CreateDealDto) {
-    return this.deals.create(dto);
+  create(@Body() dto: CreateDealDto, @CurrentUser() person: Person) {
+    return this.deals.create(dto, person);
   }
 
   @Get(':id')
@@ -23,14 +25,14 @@ export class DealsController {
   }
 
   @Patch(':id')
-  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateDealDto) {
-    return this.deals.update(id, dto);
+  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateDealDto, @CurrentUser() person: Person) {
+    return this.deals.update(id, dto, person);
   }
 
   @Post(':id/move')
   @HttpCode(200)
-  move(@Param('id', IdPipe) id: number, @Body() dto: MoveDealDto) {
-    return this.deals.move(id, dto);
+  move(@Param('id', IdPipe) id: number, @Body() dto: MoveDealDto, @CurrentUser() person: Person) {
+    return this.deals.move(id, dto, person);
   }
 
   @Get(':id/delete-preview')
@@ -40,7 +42,7 @@ export class DealsController {
 
   @Delete(':id')
   @HttpCode(204)
-  delete(@Param('id', IdPipe) id: number) {
-    return this.deals.delete(id);
+  delete(@Param('id', IdPipe) id: number, @CurrentUser() person: Person) {
+    return this.deals.delete(id, person);
   }
 }

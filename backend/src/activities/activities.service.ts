@@ -1,15 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import type { Person } from '../auth/person';
 import { PrismaService } from '../prisma/prisma.service';
 import { ApiError } from '../common/api-error';
 import { resolveToday } from '../common/today';
-import { activityInclude, timelineOrder, toActivityView } from '../common/views';
+import { activityInclude, addedNow, peopleIds, timelineOrder, toActivityView } from '../common/views';
 import { CreateActivityDto, UpdateActivityDto } from './activity.dto';
 
 @Injectable()
 export class ActivitiesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateActivityDto) {
+  async create(dto: CreateActivityDto, person: Person) {
     const { today, relateToMainContact, ...data } = dto;
     let contactId = data.contactId ?? null;
     const dealId = data.dealId ?? null;
@@ -40,13 +41,15 @@ export class ActivitiesService {
         done: followUpOn ? (data.done ?? false) : false,
         contactId,
         dealId,
+        ...addedNow(person),
       },
+      omit: peopleIds,
       include: activityInclude,
     });
     return toActivityView(activity);
   }
 
-  async update(id: number, dto: UpdateActivityDto) {
+  async update(id: number, dto: UpdateActivityDto, person: Person) {
     const current = await this.editable(id, 'edited');
     const followUpOn = dto.followUpOn !== undefined ? dto.followUpOn : current.followUpOn;
     if (dto.done === true && !followUpOn) {
@@ -54,7 +57,8 @@ export class ActivitiesService {
     }
     const activity = await this.prisma.activity.update({
       where: { id },
-      data: { ...dto, followUpOn, done: followUpOn ? (dto.done ?? current.done) : false },
+      data: { ...dto, followUpOn, done: followUpOn ? (dto.done ?? current.done) : false, updatedById: person.id },
+      omit: peopleIds,
       include: activityInclude,
     });
     return toActivityView(activity);
@@ -81,7 +85,12 @@ export class ActivitiesService {
   }
 
   private async timeline(where: { contactId?: number; dealId?: number }) {
-    const rows = await this.prisma.activity.findMany({ where, orderBy: [...timelineOrder], include: activityInclude });
+    const rows = await this.prisma.activity.findMany({
+      where,
+      orderBy: [...timelineOrder],
+      omit: peopleIds,
+      include: activityInclude,
+    });
     return rows.map(toActivityView);
   }
 

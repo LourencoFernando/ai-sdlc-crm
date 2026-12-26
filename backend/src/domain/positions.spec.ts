@@ -1,4 +1,4 @@
-import { planMove, insertAtTop } from './positions';
+import { planMove, insertAtTop, shifts } from './positions';
 
 describe('moving a card (P4)', () => {
   const col = [1, 2, 3, 4];
@@ -42,5 +42,40 @@ describe('moving a card (P4)', () => {
   it('puts a new or newly closed deal at the top', () => {
     expect(insertAtTop([5, 6], 9)).toEqual([9, 5, 6]);
     expect(insertAtTop([5, 9, 6], 9)).toEqual([9, 5, 6]);
+  });
+});
+
+describe('which cards shift', () => {
+  const placed = (...ids: number[]) => ids.map((id, position) => ({ id, position }));
+
+  it('groups the cards that shift alike, and leaves out those already in place', () => {
+    expect(shifts(placed(1, 2, 3, 4), [[1, 9, 2, 3, 4]])).toEqual([{ by: 1, ids: [2, 3, 4] }]);
+    expect(shifts(placed(1, 2, 3), [[1, 2, 3]])).toEqual([]);
+  });
+
+  it('covers both columns of a move', () => {
+    const cards = [...placed(1, 2, 3).filter((c) => c.id !== 1), ...placed(7, 8)];
+    expect(
+      shifts(cards, [
+        [2, 3],
+        [1, 7, 8],
+      ]),
+    ).toEqual([
+      { by: -1, ids: [2, 3] },
+      { by: 1, ids: [7, 8] },
+    ]);
+  });
+
+  it('closes the gaps that deleted deals left', () => {
+    const cards = [
+      { id: 1, position: 0 },
+      { id: 2, position: 3 },
+      { id: 3, position: 4 },
+      { id: 4, position: 9 },
+    ];
+    expect(shifts(cards, [[1, 2, 3, 4]])).toEqual([
+      { by: -2, ids: [2, 3] },
+      { by: -6, ids: [4] },
+    ]);
   });
 });

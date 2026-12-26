@@ -7,6 +7,7 @@ const quick = process.argv.includes('--quick');
 const checks = [
   ['Prettier', 'prettier --check .'],
   ['ESLint', 'eslint . --max-warnings 0'],
+  ['Prisma schemas match', 'node scripts/check-schemas.mjs'],
   ['TypeScript (tsc)', 'npm run typecheck'],
   ['gitleaks (git history)', 'gitleaks git --no-banner --redact'],
   ['gitleaks (working tree)', 'gitleaks dir . --no-banner --redact'],

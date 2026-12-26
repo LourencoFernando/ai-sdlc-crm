@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { activityInclude, timelineOrder, toActivityView } from '../common/views';
+import { activityInclude, peopleIds, timelineOrder, toActivityView } from '../common/views';
 import { buildDashboard, DashboardDeal } from '../domain/dashboard';
 import { CalendarDate } from '../domain/dates';
 
@@ -16,9 +16,15 @@ export class DashboardService {
       }),
       this.prisma.activity.findMany({
         where: { followUpOn: { not: null }, done: false },
+        omit: peopleIds,
         include: activityInclude,
       }),
-      this.prisma.activity.findMany({ orderBy: [...timelineOrder], take: 10, include: activityInclude }),
+      this.prisma.activity.findMany({
+        orderBy: [...timelineOrder],
+        take: 10,
+        omit: peopleIds,
+        include: activityInclude,
+      }),
     ]);
     return buildDashboard({
       deals: deals as DashboardDeal[],

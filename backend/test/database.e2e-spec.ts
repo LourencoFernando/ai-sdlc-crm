@@ -1,9 +1,13 @@
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
-import { PrismaClient } from '../src/generated/prisma/client';
+import { PrismaClient } from '../src/generated/sqlite/client';
 import { createTestApp, TestApp } from './support/test-app';
 import { api } from './support/api';
-import { seedDatabase, seedIfEmpty } from '../src/seed/seed-database';
+import { seedDatabase, seedIfNew } from '../src/seed/seed-database';
+import { clearRecords } from '../src/seed/clear';
+import { buildSampleData } from '../src/seed/sample-data';
 import { databasePath } from '../src/config/database';
+import { createPrismaClient } from '../src/prisma/create-client';
+import { SAMPLE_PERSON } from '../src/domain/sample-person';
 
 describe('database setting (G3, G4)', () => {
   let t: TestApp;
@@ -22,14 +26,59 @@ describe('database setting (G3, G4)', () => {
     expect(rows).toEqual([{ name: 'Written to the file' }]);
   });
 
-  it('seeds a new, empty database, and leaves one with data alone', async () => {
-    expect(await seedIfEmpty(t.prisma, '2026-11-20')).toBe(true);
+  it('fills a new database once, and not again after everything is deleted', async () => {
+    await t.prisma.user.deleteMany();
+    expect(await seedIfNew(t.prisma, '2026-11-20')).toBe(true);
     expect(await t.prisma.organization.count()).toBe(25);
     expect(await t.prisma.contact.count()).toBe(80);
     expect(await t.prisma.deal.count()).toBe(60);
-    await api(t).org({ name: 'One more' });
-    expect(await seedIfEmpty(t.prisma, '2026-11-20')).toBe(false);
-    expect(await t.prisma.organization.count()).toBe(26);
+
+    await t.prisma.$transaction((tx) => clearRecords(tx));
+    expect(await seedIfNew(t.prisma, '2026-11-20')).toBe(false);
+    expect(await t.prisma.organization.count()).toBe(0);
+  });
+
+  it('leaves a database with records alone', async () => {
+    await api(t).org({ name: 'Mine' });
+    expect(await seedIfNew(t.prisma, '2026-11-20')).toBe(false);
+    expect(await t.prisma.organization.count()).toBe(1);
+  });
+
+  it('credits every sample record to "Sample data" (S5)', async () => {
+    await seedDatabase(t.prisma, '2026-11-20');
+    const { http } = api(t);
+    for (const path of ['organizations', 'contacts', 'deals']) {
+      const rows = (await http().get(`/api/${path}`).expect(200)).body as { addedBy: { name: string } }[];
+      expect(new Set(rows.map((row) => row.addedBy.name))).toEqual(new Set(['Sample data']));
+    }
+    expect(await t.prisma.activity.count({ where: { addedById: { not: SAMPLE_PERSON.id } } })).toBe(0);
+  });
+
+  it('lets the database give every id, and links the records by them', async () => {
+    // Ids already given out mean the sample data's own numbering no longer matches the database's.
+    await api(t).org();
+    await seedDatabase(t.prisma, '2026-11-20');
+    const organizations = await t.prisma.organization.findMany({ include: { deals: true } });
+    expect(Math.min(...organizations.map((o) => o.id))).toBeGreaterThan(1);
+    const sample = buildSampleData('2026-11-20');
+    for (const { id, name } of sample.organizations) {
+      const deals = sample.deals.filter((d) => d.organizationId === id).map((d) => d.name);
+      const saved = organizations.find((o) => o.name === name)!;
+      expect(saved.deals.map((d) => d.name).sort()).toEqual(deals.sort());
+    }
+    const contacts = await t.prisma.contact.findMany({ include: { deals: true } });
+    for (const c of contacts) for (const d of c.deals) expect(d.organizationId).toBe(c.organizationId);
+  });
+
+  it("refuses to replace the team's records in Supabase", async () => {
+    await api(t).org({ name: 'Mine' });
+    process.env.ACCOUNTABLE_MODE = 'supabase';
+    try {
+      await expect(seedDatabase(t.prisma, '2026-11-20')).rejects.toThrow('Supabase');
+    } finally {
+      delete process.env.ACCOUNTABLE_MODE;
+    }
+    expect(await t.prisma.organization.count()).toBe(1);
   });
 
   it('replaces everything with fresh sample data on seed', async () => {
@@ -58,6 +107,22 @@ describe('seeded activities', () => {
     await seedDatabase(t.prisma, localToday());
     const latest = await t.prisma.activity.findFirst({ orderBy: { createdAt: 'desc' } });
     expect(latest!.createdAt.getTime()).toBeLessThanOrEqual(Date.now());
+    await t.close();
+  });
+});
+
+describe("a database that can't be reached (G9)", () => {
+  it('gives 503 rather than a plain error', async () => {
+    const t = await createTestApp();
+    // Nothing listens on port 1, so this Postgres is never there.
+    const url = 'postgresql://nobody:nothing@127.0.0.1:1/postgres';
+    const unreachable = await createPrismaClient({ kind: 'postgres', url });
+    jest
+      .spyOn(t.prisma.organization, 'findMany')
+      .mockImplementation(() => unreachable.organization.findMany() as never);
+    const res = await api(t).http().get('/api/organizations').expect(503);
+    expect(res.body).toEqual({ detail: "Can't reach the database" });
+    await unreachable.$disconnect();
     await t.close();
   });
 });

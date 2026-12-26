@@ -114,6 +114,30 @@ describe('moving deals (P4, P6, P13)', () => {
     expect(await positionsOf('new')).toEqual([0]);
   });
 
+  it('closes the gaps that deleted deals left', async () => {
+    await a.http().delete(`/api/deals/${n[1]}`).expect(204);
+    await a.http().delete(`/api/deals/${n[2]}`).expect(204);
+    await a.move(n[3], 'new', 0).expect(200);
+    expect(await a.column('new')).toEqual([n[3], n[0]]);
+    expect(await positionsOf('new')).toEqual([0, 1]);
+  });
+
+  it('tries again when two people move cards at the same moment', async () => {
+    const transaction = jest.spyOn(t.prisma, '$transaction').mockRejectedValueOnce({ code: 'P2034' });
+    await a.move(n[1], 'new', 0).expect(200);
+    expect(transaction).toHaveBeenCalledTimes(2);
+    expect(await a.column('new')).toEqual([n[1], n[0], n[2], n[3]]);
+  });
+
+  it('gives up when the collisions go on, and changes nothing', async () => {
+    const collision = Object.assign(new Error('collision'), { cause: { kind: 'TransactionWriteConflict' } });
+    const transaction = jest.spyOn(t.prisma, '$transaction').mockRejectedValue(collision);
+    await a.move(n[1], 'new', 0).expect(500);
+    expect(transaction).toHaveBeenCalledTimes(5);
+    transaction.mockRestore();
+    expect(await a.column('new')).toEqual(n);
+  });
+
   it('refuses an unknown deal or stage and changes nothing', async () => {
     await a.http().post('/api/deals/9999/move').send({ stage: 'new', index: 0, today: TODAY }).expect(404);
     const res = await a

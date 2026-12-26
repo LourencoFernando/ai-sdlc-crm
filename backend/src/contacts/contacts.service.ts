@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import type { Person } from '../auth/person';
 import { PrismaService } from '../prisma/prisma.service';
 import { ApiError } from '../common/api-error';
 import { contactDeleteEffect } from '../domain/delete-effects';
-import { dealListInclude, toDealView } from '../common/views';
+import { addedNow, dealListInclude, peopleIds, peopleInclude, toDealView } from '../common/views';
 import { CONTACT_STATUSES, ContactStatus, CreateContactDto, UpdateContactDto } from './contact.dto';
 
-const orgSelect = { organization: { select: { id: true, name: true } } } as const;
+const contactInclude = { organization: { select: { id: true, name: true } }, ...peopleInclude } as const;
 type Db = Pick<PrismaService, 'contact' | 'deal' | 'organization'>;
 
 @Injectable()
@@ -19,29 +20,35 @@ export class ContactsService {
     return this.prisma.contact.findMany({
       where: status ? { status } : undefined,
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }],
-      include: orgSelect,
+      omit: peopleIds,
+      include: contactInclude,
     });
   }
 
   async get(id: number) {
     const contact = await this.prisma.contact.findUnique({
       where: { id },
+      omit: peopleIds,
       include: {
-        ...orgSelect,
-        deals: { orderBy: [{ closeDate: 'asc' }, { id: 'asc' }], include: dealListInclude },
+        ...contactInclude,
+        deals: { orderBy: [{ closeDate: 'asc' }, { id: 'asc' }], omit: peopleIds, include: dealListInclude },
       },
     });
     if (!contact) throw ApiError.notFound('Contact');
     return { ...contact, deals: contact.deals.map(toDealView) };
   }
 
-  async create(dto: CreateContactDto) {
+  async create(dto: CreateContactDto, person: Person) {
     await this.checkEmail(this.prisma, dto.email);
     await this.checkOrganization(this.prisma, dto.organizationId);
-    return this.prisma.contact.create({ data: { ...dto, status: dto.status ?? 'lead' }, include: orgSelect });
+    return this.prisma.contact.create({
+      data: { ...dto, status: dto.status ?? 'lead', ...addedNow(person) },
+      omit: peopleIds,
+      include: contactInclude,
+    });
   }
 
-  async update(id: number, dto: UpdateContactDto) {
+  async update(id: number, dto: UpdateContactDto, person: Person) {
     const { confirmUnlink, ...data } = dto;
     return this.prisma.$transaction(async (tx) => {
       const current = await tx.contact.findUnique({ where: { id } });
@@ -56,9 +63,17 @@ export class ContactsService {
             { deals },
           );
         }
-        await tx.deal.updateMany({ where: { id: { in: deals.map((d) => d.id) } }, data: { contactId: null } });
+        await tx.deal.updateMany({
+          where: { id: { in: deals.map((d) => d.id) } },
+          data: { contactId: null, updatedById: person.id },
+        });
       }
-      return tx.contact.update({ where: { id }, data, include: orgSelect });
+      return tx.contact.update({
+        where: { id },
+        data: { ...data, updatedById: person.id },
+        omit: peopleIds,
+        include: contactInclude,
+      });
     });
   }
 
@@ -77,13 +92,14 @@ export class ContactsService {
     };
   }
 
-  async delete(id: number): Promise<void> {
+  async delete(id: number, person: Person): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       if (!(await tx.contact.findUnique({ where: { id }, select: { id: true } }))) throw ApiError.notFound('Contact');
       const effect = await this.effect(tx, id);
+      const unlink = { contactId: null, updatedById: person.id };
       await tx.activity.deleteMany({ where: { id: { in: effect.activitiesToDelete } } });
-      await tx.activity.updateMany({ where: { id: { in: effect.activitiesToKeep } }, data: { contactId: null } });
-      await tx.deal.updateMany({ where: { id: { in: effect.dealsToUnlink } }, data: { contactId: null } });
+      await tx.activity.updateMany({ where: { id: { in: effect.activitiesToKeep } }, data: unlink });
+      await tx.deal.updateMany({ where: { id: { in: effect.dealsToUnlink } }, data: unlink });
       await tx.contact.delete({ where: { id } });
     });
   }
