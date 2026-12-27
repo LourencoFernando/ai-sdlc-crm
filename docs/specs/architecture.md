@@ -48,7 +48,8 @@ The settings live in `.env`, which git ignores:
 
 - The app runs at `https://accountable.olhosdeaguia.net`, on a DigitalOcean basic droplet, as one Node process. The app already running on `olhosdeaguia.net` isn't changed or interrupted. `npm run build` builds the frontend and backend, and `npm start` applies the migrations, then serves both on one port. The same two commands run the built app on your own computer.
 - The droplet's Apache server, which also serves the other apps, handles HTTPS and passes requests for the subdomain to Accountable. Plain HTTP redirects to HTTPS, and the certificate renews by itself. Cloudflare sits in front.
-- Releases are built on the developer's computer and copied over with `npm run deploy`, which goes back to the previous release if the new one doesn't answer.
+- GitHub Actions deploys every push to `main`, once the checks in CI pass. It builds and packs the release, then sends it to the droplet over SSH, where `deploy/release.sh` installs its packages, switches to it and restarts the app, which is away for a few seconds. If the page or the API doesn't answer within a minute, the script goes back to the release before, and the deployment shows as failed. The last three releases are kept. Going back doesn't undo a migration.
+- The build runs in a job of its own, without the deploy key. GitHub gives the key only to `main`, and on the droplet it can run nothing but the release script. The database password is only on the droplet.
 - It starts again by itself after a crash or a reboot.
 
 ## Libraries

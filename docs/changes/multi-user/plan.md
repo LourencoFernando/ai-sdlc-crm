@@ -108,7 +108,7 @@ All three versions are over 14 days old. Install exact versions, then run `npm a
 
 | File | Change |
 |------|--------|
-| `scripts/deploy.mjs` (new), `deploy/accountable.service` (new), `deploy/accountable.conf` (new) | The release script, the systemd service and the Apache site |
+| `scripts/pack.mjs` (new), `deploy/release.sh` (new), `deploy/accountable.service` (new), `deploy/accountable.conf` (new), `.github/workflows/ci.yml` | Packing and installing a release, the systemd service, the Apache site, and the jobs that deploy `main` |
 | `.claude/agents/ui-check.md` | How to sign in, and the new screens |
 | `docs/TECH_STACK.md`, `docs/STATUS.md`, and `docs/specs/` if something turns out differently | Postgres, sign-in, the new commands and progress |
 
@@ -168,14 +168,15 @@ The droplet runs Ubuntu 24.04 (x86_64) with Apache, Certbot and three other apps
 5. Add the Apache site for the subdomain, passing requests to `127.0.0.1:3100`. No existing site file changes.
 6. Run `apache2ctl configtest`. Only if it passes, **reload** Apache, never restart it.
 7. Run Certbot for `accountable.olhosdeaguia.net` alone, then `certbot renew --dry-run`.
+8. Copy `deploy/release.sh` to `/usr/local/sbin/accountable-release`, owned by root. Make a key for GitHub that can run only that script, with `sudo` and no password, and add it to GitHub's `production` environment, which only `main` can use.
 
-**Each release,** with `npm run deploy`:
+**Each release,** by GitHub Actions on every push to `main`:
 
-1. Stop unless on a clean, up-to-date `main` with `npm run check` passing.
-2. Build on the developer's computer, because a build on the droplet could starve the other apps. Copy the result to a new folder in `releases/`, without `.env`, and install production packages there.
+1. Stop unless the checks pass. CI leaves out the end-to-end tests, so run `npm run check` before merging.
+2. Build and pack the release on GitHub, because a build on the droplet could starve the other apps. Send it to the droplet, into a new folder in `releases/`, and install production packages there.
 3. Point `current` at the new folder and restart the service, which applies migrations. The app is away for a few seconds.
-4. Check that the page loads over HTTPS and `/api/meta` answers 401. If not, go back to the previous release.
-5. Keep the last three releases.
+4. Check on the droplet that the page loads and `/api/meta` answers 401. If not, go back to the previous release.
+5. Keep the last three releases, and check that the page loads over HTTPS.
 
 Going back doesn't undo a migration, so later migrations must keep working with the release before them. To remove Accountable, run `a2dissite accountable`, reload Apache and stop the service. The other apps aren't touched.
 

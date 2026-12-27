@@ -18,7 +18,7 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend, the frontend and the local sign-in together
 - `npm run dev:supabase` starts the same code with the team's real sign-in and records
 - `npm run build` builds both, and `npm start` runs the build against Supabase
-- `npm run deploy` puts a new release on the droplet
+- There is no command to deploy: GitHub Actions puts each push to `main` on the droplet
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the local database to the sample data
 
