@@ -2,10 +2,11 @@ import { defineConfig } from '@playwright/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { AUTH_ENV, AUTH_URL } from './e2e/people';
+import { PORTS } from './e2e/ports';
 
 // The end-to-end tests run on their own ports with a database of their own.
-export const E2E_API_PORT = 3101;
-export const E2E_WEB_PORT = 5174;
+const { api: E2E_API_PORT, web: E2E_WEB_PORT, auth: AUTH_PORT } = PORTS;
 
 // Set once in the runner process; workers inherit it, so they all agree on the file.
 if (!process.env.ACCOUNTABLE_E2E_DB) {
@@ -35,6 +36,7 @@ if (!chromeIsInstalled()) {
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.spec.ts',
+  outputDir: `test-results/${process.env.E2E_SLOT ?? 0}`,
   fullyParallel: false,
   workers: 1,
   retries: 0,
@@ -52,6 +54,17 @@ export default defineConfig({
   },
   webServer: [
     {
+      command: 'node scripts/auth-stand-in.mjs',
+      url: `${AUTH_URL}/auth/v1/.well-known/jwks.json`,
+      reuseExistingServer: false,
+      stdout: 'ignore',
+      stderr: 'pipe',
+      env: {
+        AUTH_PORT: String(AUTH_PORT),
+        AUTH_FILE: path.join(path.dirname(process.env.ACCOUNTABLE_E2E_DB!), 'auth.json'),
+      },
+    },
+    {
       command: 'npm run start -w backend',
       url: `http://127.0.0.1:${E2E_API_PORT}/api/meta`,
       reuseExistingServer: false,
@@ -62,6 +75,8 @@ export default defineConfig({
         PORT: String(E2E_API_PORT),
         ACCOUNTABLE_DB: process.env.ACCOUNTABLE_E2E_DB!,
         ACCOUNTABLE_TEST: '1',
+        ACCOUNTABLE_MODE: '',
+        ACCOUNTABLE_AUTH_URL: AUTH_URL,
       },
     },
     {
@@ -71,7 +86,7 @@ export default defineConfig({
       timeout: 120_000,
       stdout: 'ignore',
       stderr: 'pipe',
-      env: { API_PORT: String(E2E_API_PORT), WEB_PORT: String(E2E_WEB_PORT) },
+      env: { API_PORT: String(E2E_API_PORT), WEB_PORT: String(E2E_WEB_PORT), ...AUTH_ENV },
     },
   ],
 });

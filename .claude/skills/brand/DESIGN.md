@@ -175,7 +175,8 @@ The one typeface, used everywhere. A geometric sans with friendly rounded termin
 | Table heading row | 40px high |
 | Pipeline column | 280px wide |
 | Pill | 22px high, 0 × 8px padding |
-| Avatar | 24px (cards), 32px (lists) |
+| Avatar | 24px (cards), 32px (lists and the user menu's button) |
+| Search field in the top bar | 40px high, 400px wide |
 
 ### Border Radius
 
@@ -261,7 +262,17 @@ Round, Periwinkle Wash background, Violet text initials in caption weight. Overl
 ### Sidebar
 **Role:** Top-level navigation between Dashboard, Organizations, Contacts, Deals and Pipeline
 
-Surface, fixed to the left edge, full height, 240px wide. From the top: the Accountable logo, the primary "New deal" button, then one 40px link per section with an 18px Lucide icon and its name in label weight and Muted text. The current section is Violet text on a Periwinkle Wash pill. At the bottom, two 40px rows styled like the links: "Dark mode", a switch with a moon icon and a small pill track on the right (Faint text track when off, so the white knob stands out at 3:1 or more; Violet track with an On-fill knob when on, and the moon turns Violet text, so the collapsed sidebar still shows the state), and below it "Collapse menu", which shrinks the sidebar to 72px, showing only the logo mark, a round plus button and the icons, each with a tooltip and accessible name. Both choices are remembered per browser. The sidebar is told apart from the canvas by its Surface color, with no edge line.
+Surface, fixed to the left edge, full height, 240px wide. From the top: the Accountable logo, the primary "New deal" button, then one 40px link per section with an 18px Lucide icon and its name in label weight and Muted text. The current section is Violet text on a Periwinkle Wash pill. At the bottom, a 40px row styled like the links: "Collapse menu", which shrinks the sidebar to 72px, showing only the logo mark, a round plus button and the icons, each with a tooltip and accessible name. The choice is remembered per browser. The sidebar is told apart from the canvas by its Surface color, with no edge line.
+
+### Top Bar
+**Role:** Finding any record, and the signed-in person's own menu
+
+Runs across the top of the content, straight on the canvas: 16px above and below, the page's 32px side padding, and no background, outline or line of its own. It scrolls away with the page. On the left, the search field: a 40px pill, 400px wide, Surface with a 1px Border outline and a search icon. Its results open below it at the same width, Raised with a 12px radius and the overlay shadow, in groups with a small Muted text label. Each result has its section's icon, its name in label weight and a second line in Muted text, and the highlighted one is on Surface hover. On the right, a 32px avatar button.
+
+### User Menu
+**Role:** The person's name, theme and signing out
+
+Opens from the avatar button, aligned to its right edge. Raised, 12px radius, overlay shadow, 240px wide, in three groups with 1px Divider lines between them: the name in label weight with the email below in Muted text; "Theme" as a small Muted text label above Light, Dark and System, each with a Lucide icon, and a Violet text check on the current one; then "Change name" and "Sign out". Rows are 34px high, on Surface hover when highlighted.
 
 ### Logo
 The mark is a ring in solid Violet: 24px across with a 5px stroke. Beside it, the wordmark "Accountable" in Text color, Poppins 18px weight 600. Collapsed, only the ring shows. The ring is Violet in both modes. The logo uses no gradient and no other color.
@@ -319,7 +330,7 @@ Accountable's visuals are its own data: tables, charts, pipeline cards, pills an
 
 ## Layout
 
-A collapsible Surface sidebar sits on the left. Content fills the rest of the width on the canvas, with 32px side padding, and each page starts with its title on the left and its main action on the right. Pages are made of Surface panels with 24px gaps. Pipeline columns grow to fill the width, and the board scrolls sideways when they don't fit.
+A collapsible Surface sidebar sits on the left. Content fills the rest of the width on the canvas, with 32px side padding, and a top bar runs across it, and each page starts with its title on the left and its main action on the right. Pages are made of Surface panels with 24px gaps. Pipeline columns grow to fill the width, and the board scrolls sideways when they don't fit.
 
 ## Quick Color Reference
 

@@ -1,5 +1,5 @@
-import request from 'supertest';
 import { createTestApp, TestApp } from './support/test-app';
+import { api } from './support/api';
 
 describe('GET /api/meta', () => {
   let t: TestApp;
@@ -9,7 +9,7 @@ describe('GET /api/meta', () => {
   afterAll(() => t.close());
 
   it('returns the six stages in order with their probabilities, and the industries', async () => {
-    const res = await request(t.app.getHttpServer()).get('/api/meta').expect(200);
+    const res = await api(t).http().get('/api/meta').expect(200);
     expect(res.body.stages.map((s: { key: string }) => s.key)).toEqual([
       'new',
       'qualified',

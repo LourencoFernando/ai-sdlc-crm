@@ -199,7 +199,7 @@ describe('a failed save (G9)', () => {
     await userEvent.type(screen.getByLabelText('Name'), 'Northgate Legal');
     await userEvent.click(screen.getByRole('button', { name: 'Add organization' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      "Your changes weren't saved. Can't reach Accountable. Check that it's running.",
+      "Your changes weren't saved. Can't reach Accountable. Check your internet connection.",
     );
     expect(screen.getByLabelText('Name')).toHaveValue('Northgate Legal');
     expect(onClose).not.toHaveBeenCalled();

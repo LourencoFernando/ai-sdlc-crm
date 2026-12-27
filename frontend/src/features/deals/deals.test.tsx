@@ -151,6 +151,7 @@ describe('a deal page', () => {
     expect(within(details).getByText('Proposal')).toBeInTheDocument();
     expect(within(details).getByText('Late')).toBeInTheDocument();
     expect(within(details).getByText('Expected close')).toBeInTheDocument();
+    expect(within(details).getByText('Added by Noah Kim')).toBeInTheDocument();
     expect(within(details).getByText('USD 22,500')).toBeInTheDocument();
     expect(within(details).getByRole('link', { name: 'Acme' })).toHaveAttribute('href', '/organizations/1');
     const person = screen.getByRole('region', { name: 'Main contact' });

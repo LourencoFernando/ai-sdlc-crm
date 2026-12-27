@@ -5,7 +5,7 @@ import { OrganizationsPage } from './OrganizationsPage';
 import { OrganizationPage } from './OrganizationPage';
 import { mockFetch } from '../../test/render';
 import { renderPage } from '../../test/pages';
-import { contacts, meta, organizations } from '../../test/fixtures';
+import { contacts, credited, meta, organizations } from '../../test/fixtures';
 import { daysFromToday, deal } from '../../test/records';
 import type { OrganizationDetail, OrganizationRow } from '../../api/types';
 import { setUnreachable } from '../../app/connection';
@@ -36,6 +36,7 @@ function detail(overrides: Partial<OrganizationDetail> = {}): OrganizationDetail
         jobTitle: 'Head of operations',
         status: 'lead',
         organizationId: 1,
+        ...credited,
       },
       {
         id: 12,
@@ -47,6 +48,7 @@ function detail(overrides: Partial<OrganizationDetail> = {}): OrganizationDetail
         jobTitle: null,
         status: 'customer',
         organizationId: 1,
+        ...credited,
       },
     ],
     deals: [
@@ -181,6 +183,7 @@ describe('an organization page', () => {
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByRole('link', { name: 'acme.example' })).toHaveAttribute('href', 'https://acme.example');
     expect(within(details).getByText('Software')).toBeInTheDocument();
+    expect(within(details).getByText('Added by Noah Kim')).toBeInTheDocument();
     expect(within(details).getByText('Renewal every spring')).toBeInTheDocument();
     expect(within(details).getByText('in 1 open deals')).toBeInTheDocument();
 

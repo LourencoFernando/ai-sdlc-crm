@@ -10,6 +10,7 @@ import {
   openTotals,
   visibleCards,
 } from './pipeline';
+import { credited } from '../test/fixtures';
 import type { Stage } from './stages';
 
 const probs: Record<Stage, number> = { new: 10, qualified: 25, proposal: 50, negotiation: 75, won: 100, lost: 0 };
@@ -32,6 +33,7 @@ function deal(stage: Stage, position: number, value = 10_000, extra: Partial<Dea
     position,
     createdAt: '',
     updatedAt: '',
+    ...credited,
     ...extra,
   };
 }

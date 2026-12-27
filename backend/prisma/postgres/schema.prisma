@@ -1,0 +1,132 @@
+// The models are the same text in prisma/sqlite and prisma/postgres; `npm run check` fails if they differ.
+// Calendar dates (close_date, occurred_on, follow_up_on) are stored as
+// YYYY-MM-DD strings so they never move with the time zone.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../../src/generated/postgres"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A person who has given their name (U6). The id is theirs in Supabase Auth. Rows are never deleted.
+model User {
+  id                   String         @id
+  name                 String
+  createdAt            DateTime       @default(now()) @map("created_at")
+  updatedAt            DateTime       @updatedAt @map("updated_at")
+  organizationsAdded   Organization[] @relation("OrganizationAddedBy")
+  organizationsUpdated Organization[] @relation("OrganizationUpdatedBy")
+  contactsAdded        Contact[]      @relation("ContactAddedBy")
+  contactsUpdated      Contact[]      @relation("ContactUpdatedBy")
+  dealsAdded           Deal[]         @relation("DealAddedBy")
+  dealsUpdated         Deal[]         @relation("DealUpdatedBy")
+  activitiesAdded      Activity[]     @relation("ActivityAddedBy")
+  activitiesUpdated    Activity[]     @relation("ActivityUpdatedBy")
+
+  @@map("users")
+}
+
+model Organization {
+  id          Int       @id @default(autoincrement())
+  name        String
+  website     String?
+  industry    String?
+  notes       String?
+  addedById   String    @map("added_by_id")
+  addedBy     User      @relation("OrganizationAddedBy", fields: [addedById], references: [id], onDelete: Restrict)
+  updatedById String    @map("updated_by_id")
+  updatedBy   User      @relation("OrganizationUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  contacts    Contact[]
+  deals       Deal[]
+
+  @@index([addedById])
+  @@index([updatedById])
+  @@map("organizations")
+}
+
+model Contact {
+  id             Int           @id @default(autoincrement())
+  firstName      String        @map("first_name")
+  lastName       String        @map("last_name")
+  email          String?       @unique
+  phone          String?
+  jobTitle       String?       @map("job_title")
+  organizationId Int?          @map("organization_id")
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  status         String        @default("lead")
+  addedById      String        @map("added_by_id")
+  addedBy        User          @relation("ContactAddedBy", fields: [addedById], references: [id], onDelete: Restrict)
+  updatedById    String        @map("updated_by_id")
+  updatedBy      User          @relation("ContactUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  deals          Deal[]
+  activities     Activity[]
+
+  @@index([addedById])
+  @@index([updatedById])
+  @@index([organizationId])
+  @@map("contacts")
+}
+
+model Deal {
+  id             Int          @id @default(autoincrement())
+  name           String
+  organizationId Int          @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  contactId      Int?         @map("contact_id")
+  contact        Contact?     @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  stage          String
+  value          Int
+  probability    Int
+  closeDate      String       @map("close_date")
+  position       Int
+  addedById      String       @map("added_by_id")
+  addedBy        User         @relation("DealAddedBy", fields: [addedById], references: [id], onDelete: Restrict)
+  updatedById    String       @map("updated_by_id")
+  updatedBy      User         @relation("DealUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  activities     Activity[]
+
+  @@index([addedById])
+  @@index([updatedById])
+  @@index([organizationId])
+  @@index([contactId])
+  @@index([stage, position])
+  @@map("deals")
+}
+
+model Activity {
+  id          Int      @id @default(autoincrement())
+  kind        String
+  contactId   Int?     @map("contact_id")
+  contact     Contact? @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  dealId      Int?     @map("deal_id")
+  deal        Deal?    @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  description String
+  occurredOn  String   @map("occurred_on")
+  followUpOn  String?  @map("follow_up_on")
+  done        Boolean  @default(false)
+  fromStage   String?  @map("from_stage")
+  toStage     String?  @map("to_stage")
+  addedById   String   @map("added_by_id")
+  addedBy     User     @relation("ActivityAddedBy", fields: [addedById], references: [id], onDelete: Restrict)
+  updatedById String   @map("updated_by_id")
+  updatedBy   User     @relation("ActivityUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([addedById])
+  @@index([updatedById])
+  @@index([contactId])
+  @@index([dealId])
+  @@index([followUpOn, done])
+  @@map("activities")
+}

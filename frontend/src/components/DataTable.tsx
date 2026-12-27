@@ -20,6 +20,8 @@ declare module '@tanstack/react-table' {
   interface ColumnMeta<TData, TValue> {
     align?: 'right';
     width?: string;
+    /** Long text takes more lines instead of being cut off. */
+    wrap?: boolean;
     /** Row actions: not a link target, faint until the row is hovered. */
     actions?: boolean;
   }
@@ -60,6 +62,7 @@ export function DataTable<T extends { id: number }>({
   onClearSearch,
   label,
   minWidth,
+  dense = false,
 }: {
   data: T[];
   columns: ColumnDef<T, unknown>[];
@@ -73,6 +76,8 @@ export function DataTable<T extends { id: number }>({
   label: string;
   /** Below this the panel scrolls sideways rather than crushing the columns (G6). */
   minWidth?: number;
+  /** Less space between columns, for a table with many of them. */
+  dense?: boolean;
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: PAGE_SIZES[0] });
@@ -135,7 +140,7 @@ export function DataTable<T extends { id: number }>({
   return (
     <div className="panel table-panel">
       <div className="table-scroll">
-        <table className="table" aria-label={label} style={{ minWidth }}>
+        <table className={`table ${dense ? 'dense' : ''}`} aria-label={label} style={{ minWidth }}>
           <thead>
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
@@ -174,7 +179,7 @@ export function DataTable<T extends { id: number }>({
                   return (
                     <td
                       key={cell.id}
-                      className={`${meta?.align === 'right' ? 'right num' : ''} ${meta?.actions ? 'actions' : ''}`}
+                      className={`${meta?.align === 'right' ? 'right num' : ''} ${meta?.actions ? 'actions' : ''} ${meta?.wrap ? 'wrap' : ''}`}
                       onClick={meta?.actions ? (e) => e.stopPropagation() : undefined}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}

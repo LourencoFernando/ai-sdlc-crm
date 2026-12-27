@@ -1,5 +1,6 @@
 # Runs every check except the end-to-end tests on every push. gitleaks goes first, so a leaked secret fails the run
-# before anything is installed. Needs no secrets.
+# before anything is installed. The checks need no secrets.
+# On main, once they pass, it also builds a release and installs it on the droplet.
 name: CI
 
 on:
@@ -48,3 +49,71 @@ jobs:
 
       - name: Run the checks without the end-to-end tests
         run: npm run check:quick
+
+  # Apart from the deploy job, so no package's code runs beside the deploy key.
+  build:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          # Both are public: every browser that opens the app gets them.
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Pack the release
+        run: node scripts/pack.mjs release.tgz
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Holds the secrets, and gives them only to main.
+    environment: production
+    # One release at a time, and never stopped halfway.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+
+      - name: Install the release on the droplet
+        env:
+          DEPLOY_SERVER: ${{ secrets.DEPLOY_SERVER }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$DEPLOY_HOST_KEY" > "$RUNNER_TEMP/known_hosts"
+          # On the droplet, this key can only run deploy/release.sh, whatever is asked for here.
+          ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes -o ServerAliveInterval=15 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o HostKeyAlias=droplet \
+            "$DEPLOY_SERVER" "$(date -u +%Y%m%dT%H%M%S)-${GITHUB_SHA::7}" < release.tgz
+
+      - name: Check the public address
+        run: |
+          curl -fsS --retry 5 --retry-all-errors https://accountable.olhosdeaguia.net/ > page.html
+          grep -q '<title>Accountable</title>' page.html

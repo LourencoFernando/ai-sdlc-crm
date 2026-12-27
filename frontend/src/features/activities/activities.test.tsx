@@ -5,6 +5,7 @@ import { Timeline } from './Timeline';
 import { ActivityForm } from './ActivityForm';
 import { followUpPillText } from './FollowUp';
 import { FormsProvider } from '../../app/forms';
+import { formatDate } from '../../lib/format';
 import { mockFetch, renderApp } from '../../test/render';
 import { contacts, meta } from '../../test/fixtures';
 import { activity, daysFromToday, deal, today } from '../../test/records';
@@ -60,6 +61,7 @@ describe('a timeline', () => {
     const entries = within(screen.getByRole('list', { name: 'Timeline' })).getAllByRole('listitem');
     expect(within(entries[0]).getByText('Today')).toBeInTheDocument();
     expect(within(entries[0]).getByRole('link', { name: 'Fleet telematics' })).toHaveAttribute('href', '/deals/5');
+    expect(within(entries[0]).getByText('Added by Noah Kim')).toBeInTheDocument();
     expect(within(entries[1]).getByText('Yesterday')).toBeInTheDocument();
     expect(within(entries[1]).queryByRole('link')).not.toBeInTheDocument();
     expect(within(entries[2]).getByText('Feb 3, 2025')).toBeInTheDocument();
@@ -84,11 +86,12 @@ describe('a timeline', () => {
     expect(screen.queryByRole('button', { name: /Actions for Moved/ })).not.toBeInTheDocument();
   });
 
-  it('shows a follow-up with its label, and marks it done', async () => {
+  it('shows an overdue follow-up with its date and label, and marks it done', async () => {
     const { calls } = show([activity({ followUpOn: daysFromToday(-2) })], 'contact', {
       'PATCH /activities/1': () => ({ body: activity({ done: true }) }),
     });
     expect(screen.getByText('2 days overdue')).toBeInTheDocument();
+    expect(screen.getByText(formatDate(daysFromToday(-2), today))).toBeInTheDocument();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Mark done: Called about the pilot' }));
     expect(await screen.findByText('Follow-up marked done')).toBeInTheDocument();
     expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ done: true });

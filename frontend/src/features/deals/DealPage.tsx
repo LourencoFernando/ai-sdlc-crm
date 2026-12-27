@@ -39,6 +39,7 @@ export function DealPage() {
               {late && <LatePill />}
             </>
           }
+          addedBy={deal.addedBy}
           onEdit={() => forms.openDeal(deal)}
           onDelete={() => forms.confirmDelete({ kind: 'deal', record: deal })}
         >

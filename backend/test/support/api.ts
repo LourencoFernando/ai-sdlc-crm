@@ -3,9 +3,9 @@ import { TestApp } from './test-app';
 
 export const TODAY = '2026-11-20';
 
-/** Small helpers that create records through the API, failing loudly if a create fails. */
-export function api(t: TestApp) {
-  const http = () => request(t.app.getHttpServer());
+/** Small helpers that call the API as Dana, or whoever `token` belongs to, failing loudly if a create fails. */
+export function api(t: TestApp, token = t.token) {
+  const http = () => request.agent(t.app.getHttpServer()).set('Authorization', `Bearer ${token}`);
   async function post(path: string, body: object) {
     const res = await http().post(path).send(body);
     if (res.status >= 300) throw new Error(`POST ${path} gave ${res.status}: ${JSON.stringify(res.body)}`);

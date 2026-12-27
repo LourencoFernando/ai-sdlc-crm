@@ -55,7 +55,7 @@ export function Headline({ data }: { data: Dashboard }) {
         <div
           className="stage-blocks"
           style={{
-            gridTemplateColumns: data.pipelineByStage.map((s) => `minmax(132px, ${Math.max(s.share, 4)}fr)`).join(' '),
+            gridTemplateColumns: data.pipelineByStage.map((s) => `minmax(124px, ${Math.max(s.share, 4)}fr)`).join(' '),
           }}
         >
           {data.pipelineByStage.map((s) => (
@@ -77,7 +77,7 @@ export function Headline({ data }: { data: Dashboard }) {
             </Link>
           ))}
         </div>
-        <p className="panel-note">Each block's width is its share of the open value. Won and Lost are not counted.</p>
+        <p className="panel-note">Wider blocks hold more of the open value. Won and Lost are not counted.</p>
       </div>
     </section>
   );

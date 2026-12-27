@@ -29,7 +29,7 @@ export function OrganizationsPage() {
     () => [
       {
         id: 'name',
-        meta: { width: '25%' },
+        meta: { width: '23%' },
         header: 'Name',
         accessorFn: (o) => o.name.toLowerCase(),
         cell: ({ row }) => (
@@ -48,7 +48,7 @@ export function OrganizationsPage() {
       },
       {
         id: 'website',
-        meta: { width: '18%' },
+        meta: { width: '17%' },
         header: 'Website',
         accessorFn: (o) => o.website ?? undefined,
         sortUndefined: 'last',
@@ -67,7 +67,7 @@ export function OrganizationsPage() {
         id: 'actions',
         header: () => <span className="visually-hidden">Actions</span>,
         enableSorting: false,
-        meta: { width: '6%', actions: true },
+        meta: { width: '9%', actions: true },
         cell: ({ row }) => (
           <RowActions
             name={row.original.name}

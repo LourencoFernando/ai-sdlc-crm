@@ -169,6 +169,7 @@ describe('a contact page', () => {
       'href',
       'mailto:dana@acme.example',
     );
+    expect(within(details).getByText('Added by Noah Kim')).toBeInTheDocument();
     expect(within(details).getByText('555-0100')).toBeInTheDocument();
     const deals = screen.getByRole('region', { name: 'Deals' });
     expect(within(deals).getByRole('link', { name: 'Fleet telematics' })).toBeInTheDocument();

@@ -1,0 +1,60 @@
+/* The search box in the top bar and its results (docs/specs/search.md) */
+.global-search {
+  width: 400px;
+}
+.search-pop {
+  position: absolute;
+  top: calc(100% + var(--spacing-8));
+  left: 0;
+  z-index: 30;
+  width: 100%;
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-menu);
+  box-shadow: var(--shadow-overlay);
+}
+.search-group + .search-group {
+  margin-top: var(--spacing-8);
+}
+.search-label,
+.search-more,
+.search-message {
+  padding: 6px 10px;
+  color: var(--color-text-muted);
+}
+.search-label {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+}
+.search-more {
+  font-size: var(--text-body-sm);
+}
+.search-message {
+  overflow-wrap: anywhere;
+}
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+  padding: 6px 10px;
+  border-radius: var(--radius-input);
+  cursor: pointer;
+}
+.search-result[data-active='true'] {
+  background: var(--color-surface-hover);
+}
+.search .search-result svg {
+  position: static;
+  transform: none;
+  flex: none;
+}
+.search-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.search-name {
+  font-weight: var(--font-weight-medium);
+}

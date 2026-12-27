@@ -1,16 +1,7 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
-import { PrismaClient } from '../generated/prisma/client';
-import { databaseUrl } from '../config/database';
+import { PrismaClient } from '../generated/sqlite/client';
 
-/** The shared Prisma client, connected to the file from `ACCOUNTABLE_DB`. */
-@Injectable()
-export class PrismaService extends PrismaClient implements OnModuleDestroy {
-  constructor() {
-    super({ adapter: new PrismaBetterSqlite3({ url: databaseUrl() }) });
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.$disconnect();
-  }
-}
+/**
+ * The shared Prisma client, made by `createPrismaClient` for the database in use. Both clients have
+ * the same models, so the code is written against SQLite's, which offers the fewer options of the two.
+ */
+export abstract class PrismaService extends PrismaClient {}

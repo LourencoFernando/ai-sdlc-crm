@@ -1,13 +1,9 @@
-import { PrismaClient } from '../generated/prisma/client';
+import { Prisma } from '../generated/sqlite/client';
 
-/** Deletes every row, children first. */
-export async function clearDatabase(
-  prisma: Pick<PrismaClient, '$transaction' | 'activity' | 'deal' | 'contact' | 'organization'>,
-) {
-  await prisma.$transaction([
-    prisma.activity.deleteMany(),
-    prisma.deal.deleteMany(),
-    prisma.contact.deleteMany(),
-    prisma.organization.deleteMany(),
-  ]);
+/** Deletes every record, children first. The people stay, so nobody has to give their name again. */
+export async function clearRecords(tx: Prisma.TransactionClient): Promise<void> {
+  await tx.activity.deleteMany();
+  await tx.deal.deleteMany();
+  await tx.contact.deleteMany();
+  await tx.organization.deleteMany();
 }

@@ -3,7 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import type { Deal } from '../../api/types';
 import { FormsProvider } from '../../app/forms';
-import { contacts, meta, organizations } from '../../test/fixtures';
+import { contacts, credited, meta, organizations } from '../../test/fixtures';
 import { mockFetch, renderApp } from '../../test/render';
 import { STAGES, type Stage } from '../../lib/stages';
 import { PipelinePage } from './PipelinePage';
@@ -23,6 +23,7 @@ function deal(id: number, stage: Stage, position: number, extra: Partial<Deal> =
     position,
     createdAt: '',
     updatedAt: '',
+    ...credited,
     ...extra,
   };
 }

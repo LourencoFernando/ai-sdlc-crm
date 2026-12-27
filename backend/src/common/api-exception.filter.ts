@@ -3,7 +3,7 @@ import type { Response } from 'express';
 
 /**
  * Turns every error into `{detail, fields?}`. Bad input is 422 rather than 400,
- * a conflict is 409, and anything unexpected is a plain 500.
+ * a conflict is 409, a database that can't be reached 503 (G9), and anything unexpected is a plain 500.
  */
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
@@ -30,12 +30,18 @@ export class ApiExceptionFilter implements ExceptionFilter {
       return;
     }
 
-    if (isPrismaError(exception, 'P2025')) {
+    if (hasCode(exception, 'P2025')) {
       res.status(HttpStatus.NOT_FOUND).json({ detail: 'Not found' });
       return;
     }
-    if (isPrismaError(exception, 'P2002')) {
+    if (hasCode(exception, 'P2002')) {
       res.status(HttpStatus.CONFLICT).json({ detail: 'That value is already used' });
+      return;
+    }
+
+    if (isDatabaseUnreachable(exception)) {
+      this.logger.error(`Can't reach the database: ${(exception as Error).message}`);
+      res.status(HttpStatus.SERVICE_UNAVAILABLE).json({ detail: "Can't reach the database" });
       return;
     }
 
@@ -44,6 +50,20 @@ export class ApiExceptionFilter implements ExceptionFilter {
   }
 }
 
-function isPrismaError(e: unknown, code: string): boolean {
+function hasCode(e: unknown, code: string): boolean {
   return typeof e === 'object' && e !== null && (e as { code?: unknown }).code === code;
+}
+
+/** Prisma's codes: can't connect, timed out, connection closed, and no free connection in time. */
+const UNREACHABLE = ['P1001', 'P1002', 'P1008', 'P1017', 'P2024'];
+
+/** Network failures that Prisma's Postgres adapter passes on as they are. */
+const NETWORK_FAILURES = ['EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH', 'ENETDOWN', 'EPIPE'];
+
+/** The Postgres driver gives these no code, only a message. */
+const CONNECTION_LOST = /^(Connection terminated|timeout exceeded when trying to connect|timeout expired)/;
+
+function isDatabaseUnreachable(e: unknown): boolean {
+  if ([...UNREACHABLE, ...NETWORK_FAILURES].some((code) => hasCode(e, code))) return true;
+  return e instanceof Error && CONNECTION_LOST.test(e.message);
 }

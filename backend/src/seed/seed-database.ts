@@ -1,25 +1,20 @@
-import { PrismaClient } from '../generated/prisma/client';
+import { Prisma, PrismaClient } from '../generated/sqlite/client';
+import { usesSupabase } from '../config/settings';
 import { CalendarDate } from '../domain/dates';
-import { buildSampleData } from './sample-data';
-import { clearDatabase } from './clear';
+import { SAMPLE_PERSON } from '../domain/sample-person';
+import { buildSampleData, SampleActivity, SampleData } from './sample-data';
+import { clearRecords } from './clear';
 
-/** Replaces all data with fresh sample data built for `today` (G4). */
+const credit = { addedById: SAMPLE_PERSON.id, updatedById: SAMPLE_PERSON.id };
+
+/** Replaces all records with fresh sample data built for `today` (G4). Only ever on a local database. */
 export async function seedDatabase(prisma: PrismaClient, today: CalendarDate) {
+  if (usesSupabase()) throw new Error("The sample data can't replace the team's records in Supabase.");
   const data = buildSampleData(today);
-  await clearDatabase(prisma);
-  // createdAt follows the activity date, so "newest first" reads naturally, and is never later
-  // than now, so anything logged after seeding comes first.
-  const latest = Date.now() - 60_000 - data.activities.length * 1000;
-  const createdAt = (date: CalendarDate, seq: number) =>
-    Math.min(new Date(`${date}T09:00:00.000Z`).getTime(), latest) + seq * 1000;
-  await prisma.$transaction([
-    prisma.organization.createMany({ data: data.organizations }),
-    prisma.contact.createMany({ data: data.contacts }),
-    prisma.deal.createMany({ data: data.deals }),
-    prisma.activity.createMany({
-      data: data.activities.map(({ seq, ...a }) => ({ ...a, createdAt: new Date(createdAt(a.occurredOn, seq)) })),
-    }),
-  ]);
+  await prisma.$transaction(async (tx) => {
+    await clearRecords(tx);
+    await insertSampleData(tx, data);
+  });
   return {
     organizations: data.organizations.length,
     contacts: data.contacts.length,
@@ -28,15 +23,89 @@ export async function seedDatabase(prisma: PrismaClient, today: CalendarDate) {
   };
 }
 
-/** Fills a new, empty database with sample data; leaves any other database alone. */
-export async function seedIfEmpty(prisma: PrismaClient, today: CalendarDate): Promise<boolean> {
-  const [orgs, contacts, deals, activities] = await Promise.all([
-    prisma.organization.count(),
-    prisma.contact.count(),
-    prisma.deal.count(),
-    prisma.activity.count(),
-  ]);
-  if (orgs + contacts + deals + activities > 0) return false;
-  await seedDatabase(prisma, today);
-  return true;
+/**
+ * Fills a new database with sample data, once: afterwards the "Sample data" person is there,
+ * so a team that deletes the sample records doesn't get them back (G4).
+ */
+export async function seedIfNew(prisma: PrismaClient, today: CalendarDate): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    const counts = [
+      await tx.user.count(),
+      await tx.organization.count(),
+      await tx.contact.count(),
+      await tx.deal.count(),
+      await tx.activity.count(),
+    ];
+    if (counts.some((n) => n > 0)) return false;
+    await insertSampleData(tx, buildSampleData(today));
+    return true;
+  });
+}
+
+/**
+ * The database gives every id. The ids in `data` only link the sample records to each other, so they
+ * are swapped for the real ones: Postgres doesn't count ids it didn't give, and would hand them out again.
+ */
+async function insertSampleData(tx: Prisma.TransactionClient, data: SampleData): Promise<void> {
+  await tx.user.upsert({ where: { id: SAMPLE_PERSON.id }, create: SAMPLE_PERSON, update: {} });
+
+  const organizations = await tx.organization.createManyAndReturn({
+    data: data.organizations.map((o) => ({ ...withoutId(o), ...credit })),
+    select: { id: true },
+  });
+  const organizationId = realIds(data.organizations, organizations);
+
+  const contacts = await tx.contact.createManyAndReturn({
+    data: data.contacts.map((c) => ({
+      ...withoutId(c),
+      ...credit,
+      organizationId: organizationId(c.organizationId),
+    })),
+    select: { id: true },
+  });
+  const contactId = realIds(data.contacts, contacts);
+
+  const deals = await tx.deal.createManyAndReturn({
+    data: data.deals.map((d) => ({
+      ...withoutId(d),
+      ...credit,
+      organizationId: organizationId(d.organizationId)!,
+      contactId: contactId(d.contactId),
+    })),
+    select: { id: true },
+  });
+  const dealId = realIds(data.deals, deals);
+
+  const createdAt = creationTimes(data.activities);
+  await tx.activity.createMany({
+    data: data.activities.map(({ seq, ...a }) => ({
+      ...withoutId(a),
+      ...credit,
+      contactId: contactId(a.contactId),
+      dealId: dealId(a.dealId),
+      createdAt: createdAt(a.occurredOn, seq),
+    })),
+  });
+}
+
+function withoutId<T extends { id: number }>(row: T): Omit<T, 'id'> {
+  const fields: Partial<T> = { ...row };
+  delete fields.id;
+  return fields as Omit<T, 'id'>;
+}
+
+/** Rows get rising ids in the order they were sent, though they may come back in another order. */
+function realIds(sent: { id: number }[], created: { id: number }[]): (id: number | null) => number | null {
+  const rising = created.map((row) => row.id).sort((a, b) => a - b);
+  const byId = new Map(sent.map((row, i) => [row.id, rising[i]]));
+  return (id) => (id === null ? null : byId.get(id)!);
+}
+
+/**
+ * Creation times follow the activity dates, so "newest first" reads naturally, and are never later
+ * than now, so anything logged after seeding comes first.
+ */
+function creationTimes(activities: SampleActivity[]): (date: CalendarDate, seq: number) => Date {
+  const latest = Date.now() - 60_000 - activities.length * 1000;
+  return (date, seq) => new Date(Math.min(new Date(`${date}T09:00:00.000Z`).getTime(), latest) + seq * 1000);
 }

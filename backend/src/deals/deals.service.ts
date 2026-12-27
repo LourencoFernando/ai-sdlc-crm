@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common';
+import type { Person } from '../auth/person';
 import { PrismaService } from '../prisma/prisma.service';
-import { Prisma } from '../generated/prisma/client';
+import type { Prisma } from '../generated/sqlite/client';
+import { inOrder } from '../prisma/in-order';
 import { ApiError } from '../common/api-error';
 import { resolveToday } from '../common/today';
-import { dealListInclude, toDealView } from '../common/views';
+import { addedNow, dealListInclude, peopleIds, toDealView } from '../common/views';
 import { applyDealChange, newDealState, StageChangeEntry } from '../domain/deal-rules';
 import { dealDeleteEffect } from '../domain/delete-effects';
-import { insertAtTop, planMove } from '../domain/positions';
+import { insertAtTop, Placed, planMove, shifts } from '../domain/positions';
 import { Stage } from '../domain/stages';
 import { CreateDealDto, MoveDealDto, UpdateDealDto } from './deal.dto';
 
@@ -18,25 +20,29 @@ export class DealsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list() {
-    const deals = await this.prisma.deal.findMany({ orderBy: [...columnOrder], include: dealListInclude });
+    const deals = await this.prisma.deal.findMany({
+      orderBy: [...columnOrder],
+      omit: peopleIds,
+      include: dealListInclude,
+    });
     return deals.map(toDealView);
   }
 
   async get(id: number) {
-    const deal = await this.prisma.deal.findUnique({ where: { id }, include: dealListInclude });
+    const deal = await this.prisma.deal.findUnique({ where: { id }, omit: peopleIds, include: dealListInclude });
     if (!deal) throw ApiError.notFound('Deal');
     return toDealView(deal);
   }
 
   /** A new deal takes its stage's probability (D2) and goes to the top of its column (P6). */
-  async create(dto: CreateDealDto) {
+  async create(dto: CreateDealDto, person: Person) {
     resolveToday(dto.today); // refuses a malformed today, like every request that sends one
     const data = withoutToday(dto);
-    const id = await this.prisma.$transaction(async (tx) => {
+    const id = await inOrder(this.prisma, async (tx) => {
       await this.checkLinks(tx, data.organizationId, data.contactId ?? null);
       const state = newDealState(data);
       const deal = await tx.deal.create({
-        data: { ...data, ...state, contactId: data.contactId ?? null, position: 0 },
+        data: { ...data, ...state, contactId: data.contactId ?? null, position: 0, ...addedNow(person) },
       });
       await this.writeOrder(tx, deal.stage as Stage, (ids) => insertAtTop(ids, deal.id));
       return deal.id;
@@ -45,10 +51,10 @@ export class DealsService {
   }
 
   /** A save that changes the stage applies D2, D3 and D7, and puts the deal at the top of its new column. */
-  async update(id: number, dto: UpdateDealDto) {
+  async update(id: number, dto: UpdateDealDto, person: Person) {
     const today = resolveToday(dto.today);
     const data = withoutToday(dto);
-    await this.prisma.$transaction(async (tx) => {
+    await inOrder(this.prisma, async (tx) => {
       const current = await tx.deal.findUnique({ where: { id } });
       if (!current) throw ApiError.notFound('Deal');
       const organizationId = data.organizationId ?? current.organizationId;
@@ -60,9 +66,12 @@ export class DealsService {
         { stage: data.stage, probability: data.probability, closeDate: data.closeDate },
         today,
       );
-      await tx.deal.update({ where: { id }, data: { ...data, ...next, organizationId, contactId } });
+      await tx.deal.update({
+        where: { id },
+        data: { ...data, ...next, organizationId, contactId, updatedById: person.id },
+      });
       if (stageChange) {
-        await this.recordStageChange(tx, id, stageChange);
+        await this.recordStageChange(tx, id, stageChange, person);
         await this.writeOrder(tx, next.stage, (ids) => insertAtTop(ids, id));
         await this.writeOrder(tx, current.stage as Stage, (ids) => ids);
       }
@@ -74,9 +83,9 @@ export class DealsService {
    * Moves a deal to `index` in a column, in one transaction: renumbers both columns from 0
    * and applies the stage rules only if the stage changed (P4, P13).
    */
-  async move(id: number, dto: MoveDealDto) {
+  async move(id: number, dto: MoveDealDto, person: Person) {
     const today = resolveToday(dto.today);
-    return this.prisma.$transaction(async (tx) => {
+    return inOrder(this.prisma, async (tx) => {
       const current = await tx.deal.findUnique({ where: { id } });
       if (!current) throw ApiError.notFound('Deal');
       const fromStage = current.stage as Stage;
@@ -97,13 +106,14 @@ export class DealsService {
             today,
           );
           await tx.deal.update({ where: { id }, data: next });
-          await this.recordStageChange(tx, id, stageChange!);
+          await this.recordStageChange(tx, id, stageChange!, person);
         }
-        await this.renumber(tx, [...fromRows, ...(sameColumn ? [] : toRows)], plan.from);
-        if (!sameColumn) await this.renumber(tx, [...fromRows, ...toRows], plan.to);
+        await tx.deal.update({ where: { id }, data: { position: plan.to.indexOf(id), updatedById: person.id } });
+        const others = [...fromRows, ...(sameColumn ? [] : toRows)].filter((row) => row.id !== id);
+        await this.renumber(tx, others, sameColumn ? [plan.to] : [plan.from, plan.to]);
       }
 
-      const deal = await tx.deal.findUniqueOrThrow({ where: { id }, include: dealListInclude });
+      const deal = await tx.deal.findUniqueOrThrow({ where: { id }, omit: peopleIds, include: dealListInclude });
       const columns: Partial<Record<Stage, number[]>> = { [fromStage]: plan.from, [dto.stage]: plan.to };
       return { deal: toDealView(deal), columns };
     });
@@ -115,12 +125,15 @@ export class DealsService {
     return { activitiesToDelete: effect.activitiesToDelete.length, activitiesToKeep: effect.activitiesToKeep.length };
   }
 
-  async delete(id: number): Promise<void> {
+  async delete(id: number, person: Person): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       if (!(await tx.deal.findUnique({ where: { id }, select: { id: true } }))) throw ApiError.notFound('Deal');
       const effect = await this.effect(tx, id);
       await tx.activity.deleteMany({ where: { id: { in: effect.activitiesToDelete } } });
-      await tx.activity.updateMany({ where: { id: { in: effect.activitiesToKeep } }, data: { dealId: null } });
+      await tx.activity.updateMany({
+        where: { id: { in: effect.activitiesToKeep } },
+        data: { dealId: null, updatedById: person.id },
+      });
       await tx.deal.delete({ where: { id } });
     });
   }
@@ -129,20 +142,19 @@ export class DealsService {
     return tx.deal.findMany({ where: { stage }, orderBy: [...columnOrder], select: { id: true, position: true } });
   }
 
-  /** Gives each id its index as position, writing only the rows that change. */
-  private async renumber(tx: Tx, rows: { id: number; position: number }[], order: number[]): Promise<void> {
-    const current = new Map(rows.map((r) => [r.id, r.position]));
-    for (const [position, id] of order.entries()) {
-      if (current.get(id) !== position) await tx.deal.update({ where: { id }, data: { position } });
+  /** Gives each row its index in its column's order as position, with one query for all that shift alike. */
+  private async renumber(tx: Tx, rows: Placed[], orders: number[][]): Promise<void> {
+    for (const { by, ids } of shifts(rows, orders)) {
+      await tx.deal.updateMany({ where: { id: { in: ids } }, data: { position: { increment: by } } });
     }
   }
 
   private async writeOrder(tx: Tx, stage: Stage, reorder: (ids: number[]) => number[]): Promise<void> {
     const rows = await this.column(tx, stage);
-    await this.renumber(tx, rows, reorder(rows.map((r) => r.id)));
+    await this.renumber(tx, rows, [reorder(rows.map((r) => r.id))]);
   }
 
-  private recordStageChange(tx: Tx, dealId: number, entry: StageChangeEntry) {
+  private recordStageChange(tx: Tx, dealId: number, entry: StageChangeEntry, person: Person) {
     return tx.activity.create({
       data: {
         kind: 'stage_change',
@@ -151,6 +163,7 @@ export class DealsService {
         occurredOn: entry.occurredOn,
         fromStage: entry.fromStage,
         toStage: entry.toStage,
+        ...addedNow(person),
       },
     });
   }

@@ -13,9 +13,15 @@
 
 .headline {
   display: grid;
-  grid-template-columns: minmax(380px, 0.95fr) minmax(0, 2fr);
+  grid-template-columns: minmax(350px, 0.95fr) minmax(0, 2fr);
   gap: var(--spacing-32);
   align-items: start;
+}
+/* Too narrow for the figures and the stage blocks side by side. */
+@media (max-width: 1200px) {
+  .headline {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .figures {
   display: grid;
@@ -53,7 +59,7 @@
   grid-template-rows: subgrid;
   min-width: 0;
   border-radius: var(--radius-card);
-  padding: var(--spacing-16);
+  padding: var(--spacing-16) var(--spacing-12);
   color: var(--color-text);
   overflow: hidden;
 }
@@ -248,6 +254,15 @@
 }
 .recent-body p {
   font-weight: var(--font-weight-medium);
+}
+.recent-body .recent-meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-8);
+}
+.recent-meta .added-by {
+  flex: none;
+  font-weight: var(--font-weight-regular);
 }
 
 @media (max-width: 1440px) {

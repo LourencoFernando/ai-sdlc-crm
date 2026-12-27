@@ -1,4 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { CurrentUser } from '../auth/current-user';
+import type { Person } from '../auth/person';
 import { IdPipe } from '../common/id.pipe';
 import { CreateOrganizationDto, UpdateOrganizationDto } from './organization.dto';
 import { OrganizationsService } from './organizations.service';
@@ -13,8 +15,8 @@ export class OrganizationsController {
   }
 
   @Post()
-  create(@Body() dto: CreateOrganizationDto) {
-    return this.organizations.create(dto);
+  create(@Body() dto: CreateOrganizationDto, @CurrentUser() person: Person) {
+    return this.organizations.create(dto, person);
   }
 
   @Get(':id')
@@ -23,8 +25,8 @@ export class OrganizationsController {
   }
 
   @Patch(':id')
-  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateOrganizationDto) {
-    return this.organizations.update(id, dto);
+  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateOrganizationDto, @CurrentUser() person: Person) {
+    return this.organizations.update(id, dto, person);
   }
 
   @Get(':id/delete-preview')
@@ -34,7 +36,7 @@ export class OrganizationsController {
 
   @Delete(':id')
   @HttpCode(204)
-  delete(@Param('id', IdPipe) id: number) {
-    return this.organizations.delete(id);
+  delete(@Param('id', IdPipe) id: number, @CurrentUser() person: Person) {
+    return this.organizations.delete(id, person);
   }
 }

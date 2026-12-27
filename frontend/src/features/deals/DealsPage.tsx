@@ -35,11 +35,12 @@ export function DealsPage() {
     [data],
   );
 
+  // Widths add up to the panel at 1280px. Names and very large amounts wrap, so the pills, money and dates are never cut off (G6).
   const columns = useMemo<ColumnDef<Deal, unknown>[]>(
     () => [
       {
         id: 'name',
-        meta: { width: '15%' },
+        meta: { width: '119px', wrap: true },
         header: 'Name',
         accessorFn: (d) => d.name.toLowerCase(),
         cell: ({ row }) => (
@@ -50,7 +51,7 @@ export function DealsPage() {
       },
       {
         id: 'organization',
-        meta: { width: '12.5%' },
+        meta: { width: '120px', wrap: true },
         header: 'Organization',
         accessorFn: (d) => d.organization.name.toLowerCase(),
         cell: ({ row }) => (
@@ -61,7 +62,7 @@ export function DealsPage() {
       },
       {
         id: 'contact',
-        meta: { width: '12%' },
+        meta: { width: '97px', wrap: true },
         header: 'Main contact',
         accessorFn: (d) => d.contact?.name.toLowerCase(),
         sortUndefined: 'last',
@@ -76,7 +77,7 @@ export function DealsPage() {
       },
       {
         id: 'stage',
-        meta: { width: '13%' },
+        meta: { width: '153px' },
         header: 'Stage',
         accessorFn: (d) => STAGES.indexOf(d.stage),
         cell: ({ row }) => (
@@ -90,26 +91,26 @@ export function DealsPage() {
         id: 'value',
         header: 'Value',
         accessorKey: 'value',
-        meta: { width: '10.5%', align: 'right' },
+        meta: { width: '98px', wrap: true, align: 'right' },
         cell: ({ row }) => <Money value={row.original.value} />,
       },
       {
         id: 'probability',
         header: 'Probability',
         accessorKey: 'probability',
-        meta: { width: '8%', align: 'right' },
+        meta: { width: '86px', align: 'right' },
         cell: ({ row }) => formatPercent(row.original.probability),
       },
       {
         id: 'expected',
         header: 'Expected revenue',
         accessorFn: (d) => (d.value * d.probability) / 100,
-        meta: { width: '10%', align: 'right' },
+        meta: { width: '98px', wrap: true, align: 'right' },
         cell: ({ row }) => <Money value={(row.original.value * row.original.probability) / 100} />,
       },
       {
         id: 'closeDate',
-        meta: { width: '11%' },
+        meta: { width: '106px' },
         header: 'Close date',
         accessorKey: 'closeDate',
         cell: ({ row }) => <DateText date={row.original.closeDate} late={isLate(row.original, today)} />,
@@ -118,7 +119,7 @@ export function DealsPage() {
         id: 'actions',
         header: () => <span className="visually-hidden">Actions</span>,
         enableSorting: false,
-        meta: { width: '8%', actions: true },
+        meta: { width: '82px', actions: true },
         cell: ({ row }) => (
           <RowActions
             name={row.original.name}
@@ -158,7 +159,8 @@ export function DealsPage() {
           columns={columns}
           search={search}
           searchFields={searchFields}
-          minWidth={960}
+          minWidth={959}
+          dense
           noun="deals"
           onRowClick={(d) => navigate(`/deals/${d.id}`)}
           onClearSearch={() => setSearch('')}

@@ -1,8 +1,9 @@
 import { test, expect } from './fixtures';
+import { PORTS } from './ports';
 import { Backend, Frontend, runSeed, tempDatabase } from './servers';
 
-const backend = new Backend(3111, tempDatabase());
-const frontend = new Frontend(5181, 3111);
+const backend = new Backend(PORTS.persistence.api, tempDatabase());
+const frontend = new Frontend(PORTS.persistence.web, PORTS.persistence.api);
 
 test.beforeAll(async () => {
   await backend.start();

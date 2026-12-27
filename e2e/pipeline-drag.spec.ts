@@ -241,8 +241,7 @@ test('with a search on, the card lands after the visible card above the drop pla
   const full = ids(await apiColumn(request, 'qualified'));
   expect(full[full.indexOf(above) + 1]).toBe(moving);
   expect(full).toHaveLength(all.length + 1);
-  await page.reload();
-  expect(await columnIds(page, 'qualified')).toEqual(full);
+  await expectAfterRefresh(page, 'qualified', full);
 });
 
 test('into Won with 10 showing, and after Show all (case 7)', async ({ page, request }) => {

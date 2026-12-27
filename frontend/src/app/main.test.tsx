@@ -10,6 +10,7 @@ describe('the app', () => {
 
   it('starts, says when a page does not exist, and opens the dashboard and the deal form', async () => {
     mockFetch({
+      'GET /me': () => ({ body: { id: 'dana', name: 'Dana Reyes', email: 'dana@accountable.example' } }),
       'GET /meta': () => ({ body: meta }),
       'GET /dashboard': () => ({ status: 404, body: { detail: 'Not found' } }),
       'GET /organizations': () => ({ body: organizations }),
@@ -21,7 +22,7 @@ describe('the app', () => {
       await import('../main');
     });
 
-    expect(await screen.findByText("This page doesn't exist")).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: "This page doesn't exist", level: 1 })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'Go to the dashboard' }));
     expect(await screen.findByRole('heading', { name: 'Dashboard', level: 1 })).toBeInTheDocument();
 

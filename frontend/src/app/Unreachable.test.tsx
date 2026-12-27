@@ -23,13 +23,13 @@ describe("can't reach Accountable (G9)", () => {
     let up = false;
     mockFetch({
       'GET /organizations': () => (up ? { body: [{ id: 1 }] } : 'network'),
-      'GET /meta': () => (up ? { body: { stages: [], industries: [] } } : 'network'),
+      'GET /me': () => (up ? { body: { name: 'Dana Reyes' } } : 'network'),
     });
     renderApp(<Screen />);
-    expect(await screen.findByText("Can't reach Accountable. Check that it's running.")).toBeInTheDocument();
+    expect(await screen.findByText("Can't reach Accountable. Check your internet connection.")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(screen.getByText("Can't reach Accountable. Check that it's running.")).toBeInTheDocument();
+    expect(screen.getByText("Can't reach Accountable. Check your internet connection.")).toBeInTheDocument();
 
     up = true;
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));

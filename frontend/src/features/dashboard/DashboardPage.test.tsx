@@ -7,7 +7,7 @@ import type { Activity, Dashboard } from '../../api/types';
 import { createQueryClient } from '../../app/query-client';
 import { Layout } from '../../app/Layout';
 import { todayLocal } from '../../lib/dates';
-import { meta } from '../../test/fixtures';
+import { credited, meta } from '../../test/fixtures';
 import { mockFetch, Providers } from '../../test/render';
 import { DashboardPage } from './DashboardPage';
 
@@ -28,6 +28,7 @@ function activity(overrides: Partial<Activity>): Activity {
     contact: null,
     deal: null,
     createdAt: `${today}T09:00:00Z`,
+    ...credited,
     ...overrides,
   };
 }
@@ -159,6 +160,7 @@ describe('dashboard (B1–B7)', () => {
     const recent = screen.getByRole('region', { name: 'Recent activity' });
     expect(within(recent).getByRole('link', { name: 'Acme renewal' })).toHaveAttribute('href', '/deals/7');
     expect(within(recent).getByRole('link', { name: 'Dana Reyes' })).toHaveAttribute('href', '/contacts/10');
+    expect(within(recent).getAllByText('Added by Noah Kim').length).toBeGreaterThan(0);
     expect(within(recent).getAllByText('Today').length).toBe(2);
     expect(within(recent).getByText('Mar 4, 2020')).toBeInTheDocument();
   });
