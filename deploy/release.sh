@@ -28,7 +28,8 @@ install_release() {
     npm ci --omit=dev --workspace backend --include-workspace-root --no-audit --no-fund </dev/null)
   # From here on the app can read its files but not change them.
   chown -R root:accountable "$dir"
-  chmod -R g-w,o-rwx "$dir"
+  # Set in full, because the archive carries the packing folder's mode, which lets only its owner in.
+  chmod -R u=rwX,g=rX,o= "$dir"
   trap - ERR
 
   if [ -L "$base/current" ]; then ln -sfn "$(readlink -f "$base/current")" "$base/previous"; fi

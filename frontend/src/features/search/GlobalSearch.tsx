@@ -34,7 +34,8 @@ export function GlobalSearch() {
   const groups = results ? toGroups(results) : [];
   const choices = groups.flatMap((g) => g.results);
   const shown = open && asked;
-  const highlighted = Math.min(active, choices.length - 1);
+  const last = Math.max(choices.length - 1, 0);
+  const highlighted = Math.min(active, last);
 
   useEffect(() => {
     if (shown) listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView?.({ block: 'nearest' });
@@ -49,7 +50,7 @@ export function GlobalSearch() {
 
   function onKeyDown(e: KeyboardEvent) {
     const actions: Record<string, () => void> = {
-      ArrowDown: () => (shown ? setActive(Math.min(highlighted + 1, choices.length - 1)) : setOpen(true)),
+      ArrowDown: () => (shown ? setActive(Math.min(highlighted + 1, last)) : setOpen(true)),
       ArrowUp: () => setActive(Math.max(highlighted - 1, 0)),
       Enter: () => shown && choose(choices[highlighted]),
       Escape: () => setOpen(false),

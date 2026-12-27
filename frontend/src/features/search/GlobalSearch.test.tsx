@@ -103,6 +103,20 @@ describe('the search box (F1–F7)', () => {
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
   });
 
+  it('highlights the first result even if the arrow keys were pressed while searching', async () => {
+    const { router } = open();
+    type('ac');
+    expect(screen.getByText('Searching…')).toBeInTheDocument();
+    press('ArrowDown');
+    press('ArrowDown');
+    await settle();
+    expect(highlighted()).toHaveTextContent('AcmeSoftware');
+    expect(box()).toHaveAttribute('aria-activedescendant', highlighted().id);
+    press('Enter');
+    await settle();
+    expect(router.state.location.pathname).toBe('/organizations/1');
+  });
+
   it('opens a clicked result', async () => {
     const { router } = open();
     type('ac');

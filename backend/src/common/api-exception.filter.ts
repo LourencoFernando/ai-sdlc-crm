@@ -30,11 +30,11 @@ export class ApiExceptionFilter implements ExceptionFilter {
       return;
     }
 
-    if (isPrismaError(exception, 'P2025')) {
+    if (hasCode(exception, 'P2025')) {
       res.status(HttpStatus.NOT_FOUND).json({ detail: 'Not found' });
       return;
     }
-    if (isPrismaError(exception, 'P2002')) {
+    if (hasCode(exception, 'P2002')) {
       res.status(HttpStatus.CONFLICT).json({ detail: 'That value is already used' });
       return;
     }
@@ -50,13 +50,20 @@ export class ApiExceptionFilter implements ExceptionFilter {
   }
 }
 
-function isPrismaError(e: unknown, code: string): boolean {
+function hasCode(e: unknown, code: string): boolean {
   return typeof e === 'object' && e !== null && (e as { code?: unknown }).code === code;
 }
 
-/** Can't connect, timed out, connection closed, and no free connection in time. */
+/** Prisma's codes: can't connect, timed out, connection closed, and no free connection in time. */
 const UNREACHABLE = ['P1001', 'P1002', 'P1008', 'P1017', 'P2024'];
 
+/** Network failures that Prisma's Postgres adapter passes on as they are. */
+const NETWORK_FAILURES = ['EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH', 'ENETDOWN', 'EPIPE'];
+
+/** The Postgres driver gives these no code, only a message. */
+const CONNECTION_LOST = /^(Connection terminated|timeout exceeded when trying to connect|timeout expired)/;
+
 function isDatabaseUnreachable(e: unknown): boolean {
-  return UNREACHABLE.some((code) => isPrismaError(e, code));
+  if ([...UNREACHABLE, ...NETWORK_FAILURES].some((code) => hasCode(e, code))) return true;
+  return e instanceof Error && CONNECTION_LOST.test(e.message);
 }
