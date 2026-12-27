@@ -13,6 +13,9 @@ import {
 import type { Dashboard } from '../../api/types';
 import { formatMoney, formatMoneyShort, formatMonth, plural } from '../../lib/format';
 
+/** Leaves room to the right of the last point for its label, and keeps the months of both charts in step. */
+const LABEL_SPACE = 64;
+
 const axis = { fontSize: 12, fill: 'var(--color-text-muted)', fontFamily: 'var(--font-poppins)' };
 
 /**
@@ -78,7 +81,7 @@ export function LastTwelveMonths({ data }: { data: Dashboard }) {
         aria-label={`Revenue won per month. This month ${formatMoney(last.revenueWon)}.`}
       >
         <ResponsiveContainer width="100%" height={240}>
-          <AreaChart data={months} margin={{ top: 16, right: 16, bottom: 0, left: 8 }}>
+          <AreaChart data={months} margin={{ top: 16, right: LABEL_SPACE, bottom: 0, left: 8 }}>
             <CartesianGrid vertical={false} stroke="var(--color-divider)" />
             <XAxis
               dataKey="month"
@@ -116,8 +119,8 @@ export function LastTwelveMonths({ data }: { data: Dashboard }) {
                 dataKey="revenueWon"
                 content={({ x, y, index }) =>
                   index === months.length - 1 ? (
-                    <text x={Number(x)} y={Number(y) - 12} textAnchor="end" className="chart-label">
-                      {formatMoney(last.revenueWon)}
+                    <text x={Number(x) + 10} y={Number(y)} dominantBaseline="middle" className="chart-label">
+                      {formatMoneyShort(last.revenueWon)}
                     </text>
                   ) : null
                 }
@@ -141,7 +144,12 @@ export function LastTwelveMonths({ data }: { data: Dashboard }) {
       </div>
       <div className="chart" role="img" aria-label="Deals won and lost per month">
         <ResponsiveContainer width="100%" height={170}>
-          <BarChart data={months} margin={{ top: 8, right: 16, bottom: 0, left: 8 }} barGap={3} barCategoryGap="28%">
+          <BarChart
+            data={months}
+            margin={{ top: 8, right: LABEL_SPACE, bottom: 0, left: 8 }}
+            barGap={3}
+            barCategoryGap="28%"
+          >
             <CartesianGrid vertical={false} stroke="var(--color-divider)" />
             <XAxis
               dataKey="month"

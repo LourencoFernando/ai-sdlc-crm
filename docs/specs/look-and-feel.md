@@ -27,7 +27,7 @@ In short:
 - A surface sidebar, fixed on the left and 240px wide, holds the Accountable logo, a primary "New deal" button, then Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon. The current section is shown in Violet text with a Periwinkle Wash pill behind it. A "Collapse menu" button at the bottom shrinks it to 72px, showing icons only with tooltips; the choice is remembered per browser.
 - A top bar runs across the top of the content, with the search box on the left (see [Search](search.md)) and the user menu's initials button on the right (see [Users](users.md)). It sits straight on the canvas with 16px above and below and the same 32px side padding as the page, with no background, outline or line of its own, and scrolls away with the page.
 - Content fills the width beside the sidebar, with 32px side padding. Pipeline columns grow to fill the width and the board scrolls sideways if they don't fit.
-- Below the top bar, every page starts with its title on the left and its main action (a violet pill) on the right.
+- Below the top bar, every page starts with its title on the left and its main action (a violet pill, or an outlined one on the dashboard) on the right.
 
 ## Screens
 
@@ -57,7 +57,7 @@ The design, here and in the other area files, holds in both modes: dark mode kee
 ## Formatting
 
 - **Money:** `USD 12,500`, whole dollars, using `Intl.NumberFormat("en-US", { style: "currency", currency: "USD", currencyDisplay: "code", maximumFractionDigits: 0 })`. Short form on charts and pipeline columns: `USD 1.2M`, `USD 85K`.
-- **Dates:** `Nov 20, 2026`. On timelines and follow-ups, add "Today", "Tomorrow" or "3 days overdue" where it helps.
+- **Dates:** `Nov 20, 2026` in tables and record details. Pipeline cards, timelines, follow-ups and recent activity leave out the year when it's the current one: `Nov 20`. On timelines and follow-ups, add "Today", "Tomorrow" or "3 days overdue" where it helps.
 - **Percentages:** `75%`.
 - **Labels:** short, in sentence case, in plain business English: "New deal", "Log activity", "Mark done", "No deals match your search".
 

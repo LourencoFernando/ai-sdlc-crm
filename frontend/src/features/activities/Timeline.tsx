@@ -2,8 +2,10 @@ import { DropdownMenu } from 'radix-ui';
 import { Link } from 'react-router';
 import { ArrowRight, Mail, MoreHorizontal, Pencil, Phone, StickyNote, Trash2 } from 'lucide-react';
 import type { Activity } from '../../api/types';
+import { followUpStatus } from '../../lib/dates';
 import { formatDate, relativeDay } from '../../lib/format';
 import { AddedBy } from '../../components/AddedBy';
+import { DateText } from '../../components/DateText';
 import { EmptyState } from '../../components/EmptyState';
 import { useForms } from '../../app/forms';
 import { FollowUpCheckbox, FollowUpPill } from './FollowUp';
@@ -56,6 +58,8 @@ export function Timeline({ activities, today, on }: { activities: Activity[]; to
                   <label className="checkbox-row small" htmlFor={`follow-up-${a.id}`}>
                     <FollowUpCheckbox activity={a} id={`follow-up-${a.id}`} />
                     Follow-up
+                    {/* The other pills say the date themselves. */}
+                    {followUpStatus(a, today) === 'overdue' && <DateText date={a.followUpOn} dropYear />}
                   </label>
                   <FollowUpPill activity={a} today={today} />
                 </div>

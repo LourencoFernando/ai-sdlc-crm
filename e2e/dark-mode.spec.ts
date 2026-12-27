@@ -50,10 +50,13 @@ test('the keyboard works the theme choice (U12)', async ({ page }) => {
   await page.getByRole('button', { name: /^Your menu/ }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menuitemradio', { name: 'Light' })).toBeFocused();
+  // The menu moves focus just after the key press, so wait for it before choosing.
   await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitemradio', { name: 'Dark' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(html(page)).toHaveAttribute('data-theme', 'dark');
   await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('menuitemradio', { name: 'Light' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(html(page)).toHaveAttribute('data-theme', 'light');
 });

@@ -63,6 +63,19 @@ async function targetPoint(page: Page, target: Target, id: number) {
   return { x: last.x + last.width / 2, y: last.y + last.height + 40 };
 }
 
+/**
+ * Scrolls a card into view if the mouse couldn't reach it. An earlier drag may have auto-scrolled the
+ * page, by an amount that depends on how fast the computer is.
+ */
+async function bringIntoReach(page: Page, id: number): Promise<void> {
+  await card(page, id).evaluate((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    if (!el.contains(document.elementFromPoint(x + width / 2, y + height / 2))) {
+      el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    }
+  });
+}
+
 /** Drags a card with real mouse steps: press, move past 6px, travel, settle, release. */
 export async function dragCard(
   page: Page,
@@ -70,6 +83,7 @@ export async function dragCard(
   target: Target,
   options: { release?: boolean } = {},
 ): Promise<void> {
+  await bringIntoReach(page, id);
   const from = await center(card(page, id));
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();

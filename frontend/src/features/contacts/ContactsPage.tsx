@@ -61,7 +61,7 @@ export function ContactsPage() {
       },
       {
         id: 'organization',
-        meta: { width: '17%' },
+        meta: { width: '16%' },
         header: 'Organization',
         accessorFn: (c) => c.organization?.name.toLowerCase(),
         sortUndefined: 'last',
@@ -76,7 +76,7 @@ export function ContactsPage() {
       },
       {
         id: 'jobTitle',
-        meta: { width: '17%' },
+        meta: { width: '16%' },
         header: 'Job title',
         accessorFn: (c) => c.jobTitle?.toLowerCase(),
         sortUndefined: 'last',
@@ -84,7 +84,7 @@ export function ContactsPage() {
       },
       {
         id: 'email',
-        meta: { width: '18%' },
+        meta: { width: '17%' },
         header: 'Email',
         accessorFn: (c) => c.email ?? undefined,
         sortUndefined: 'last',
@@ -92,7 +92,7 @@ export function ContactsPage() {
       },
       {
         id: 'phone',
-        meta: { width: '12%' },
+        meta: { width: '13%' },
         header: 'Phone',
         accessorFn: (c) => c.phone ?? undefined,
         sortUndefined: 'last',
@@ -109,7 +109,7 @@ export function ContactsPage() {
         id: 'actions',
         header: () => <span className="visually-hidden">Actions</span>,
         enableSorting: false,
-        meta: { width: '7%', actions: true },
+        meta: { width: '9%', actions: true },
         cell: ({ row }) => (
           <RowActions
             name={`${row.original.firstName} ${row.original.lastName}`}

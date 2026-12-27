@@ -46,19 +46,19 @@ function hover(chart: HTMLElement, x: number) {
 describe('last 12 months charts (B2, B3)', () => {
   it("labels this month's revenue on the line", () => {
     render(<LastTwelveMonths data={data} />);
-    expect(screen.getByText('USD 12,000', { selector: 'text' })).toBeInTheDocument();
+    expect(screen.getByText('USD 12K', { selector: '.chart-label' })).toBeInTheDocument();
   });
 
   it('shows the month and its revenue when hovering the line', async () => {
     render(<LastTwelveMonths data={data} />);
-    hover(screen.getByRole('img', { name: /Revenue won per month/ }), 700);
+    hover(screen.getByRole('img', { name: /Revenue won per month/ }), 670);
     expect(await screen.findByText(/Revenue won: USD 11,000/)).toBeInTheDocument();
     expect(screen.getByText('Nov 2026')).toBeInTheDocument();
   });
 
   it('shows the counts won and lost when hovering the bars', async () => {
     render(<LastTwelveMonths data={data} />);
-    hover(screen.getByRole('img', { name: 'Deals won and lost per month' }), 700);
+    hover(screen.getByRole('img', { name: 'Deals won and lost per month' }), 670);
     expect(await screen.findByText(/Won: 2/)).toBeInTheDocument();
     expect(screen.getByText(/Lost: 1/)).toBeInTheDocument();
   });

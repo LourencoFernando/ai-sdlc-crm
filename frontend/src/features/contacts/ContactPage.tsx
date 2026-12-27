@@ -13,6 +13,18 @@ import { useForms } from '../../app/forms';
 import { isLate, todayLocal } from '../../lib/dates';
 import { Timeline } from '../activities/Timeline';
 
+/** An email that breaks before its @ when it doesn't fit on one line. */
+function EmailLink({ email }: { email: string }) {
+  const at = email.lastIndexOf('@');
+  return (
+    <a href={`mailto:${email}`}>
+      {email.slice(0, at)}
+      <wbr />
+      {email.slice(at)}
+    </a>
+  );
+}
+
 export function ContactPage() {
   const id = Number(useParams().id);
   const { data: contact, error } = useQuery({ queryKey: keys.contact(id), queryFn: () => api.contact(id) });
@@ -46,9 +58,7 @@ export function ContactPage() {
               )}
             </Fact>
             <Fact label="Job title">{contact.jobTitle ?? <Empty />}</Fact>
-            <Fact label="Email">
-              {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <Empty />}
-            </Fact>
+            <Fact label="Email">{contact.email ? <EmailLink email={contact.email} /> : <Empty />}</Fact>
             <Fact label="Phone">{contact.phone ? <span className="num">{contact.phone}</span> : <Empty />}</Fact>
           </div>
         </RecordHeader>

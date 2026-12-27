@@ -13,5 +13,6 @@
 - Above the panel, the toolbar: the search box (pill, 320px wide, with a search icon and outline), then on Contacts the status filter as outlined pill toggles with counts; the selected one is Violet text on Periwinkle Wash.
 - One outlined surface panel holds the table. Headings in muted text, label weight; the sorted one in the text color with a Violet text arrow. Rows 48px with a divider line between them, the hover surface on hover.
 - The first column shows the name in label weight, with a 32px initials avatar on Contacts. Linked records (such as the organization) are Violet text links that open that record. Empty values show "—" in muted text, and a contact with no organization shows "No organization".
+- On Deals, long names of deals, organizations and contacts wrap onto more lines, so nothing in the table is cut off. Two lines fit in a 48px row; the rare longer one makes its row taller.
 - Status and stage show as pills. Row actions are icon buttons (pencil, bin) with tooltips, on every row, faint until the row is hovered.
 - The panel's footer shows "Showing 1–25 of 80" on the left, and "Rows per page" with the page buttons on the right.
