@@ -14,12 +14,17 @@ const webPort = process.env.WEB_PORT ?? '5173';
 const authUrl = `http://127.0.0.1:${process.env.AUTH_PORT ?? 3190}`;
 const apiUrl = `http://127.0.0.1:${apiPort}/api`;
 
-const env = { PORT: apiPort, API_PORT: apiPort, WEB_PORT: webPort, ...(onSupabase ? supabaseEnv() : localEnv()) };
+const env = {
+  PORT: apiPort,
+  API_PORT: apiPort,
+  WEB_PORT: webPort,
+  ...(await (onSupabase ? supabaseEnv() : localEnv())),
+};
 
-function supabaseEnv() {
+async function supabaseEnv() {
   const settings = supabaseSettings(['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']);
   // Never applies migrations here, so unfinished work can't change the team's database.
-  const { ok, output } = prisma('postgres', ['migrate', 'status'], { env: settings, show: false });
+  const { ok, output } = await prisma('postgres', ['migrate', 'status'], { env: settings, show: false });
   if (!ok) {
     console.error(output);
     console.error(
@@ -30,8 +35,8 @@ function supabaseEnv() {
   return { ...settings, ACCOUNTABLE_MODE: 'supabase' };
 }
 
-function localEnv() {
-  upgradeLocalDatabase();
+async function localEnv() {
+  await upgradeLocalDatabase();
   return {
     ACCOUNTABLE_MODE: '',
     ACCOUNTABLE_AUTH_URL: authUrl,
@@ -41,14 +46,14 @@ function localEnv() {
 }
 
 /** Keeps a copy of the database before changing it, in case an upgrade goes wrong. */
-function upgradeLocalDatabase() {
+async function upgradeLocalDatabase() {
   const database = resolve(root, process.env.ACCOUNTABLE_DB ?? 'data/accountable.db');
-  if (existsSync(database) && !prisma('sqlite', ['migrate', 'status'], { show: false }).ok) {
+  if (existsSync(database) && !(await prisma('sqlite', ['migrate', 'status'], { show: false })).ok) {
     const copy = `${database}.before-${new Date().toISOString().replace(/[:.]/g, '-')}`;
     copyFileSync(database, copy);
     console.log(`The database is about to be upgraded. A copy is in ${copy}`);
   }
-  if (!prisma('sqlite', ['migrate', 'deploy']).ok) process.exit(1);
+  if (!(await prisma('sqlite', ['migrate', 'deploy'])).ok) process.exit(1);
 }
 
 /** Waits until an address answers at all: a refusal counts, because the backend refuses anyone signed out. */

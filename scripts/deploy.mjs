@@ -21,6 +21,7 @@ const CONTENTS = [
   'frontend/package.json',
   'frontend/dist',
   'scripts/start.mjs',
+  'scripts/postgres-relay.mjs',
   'scripts/prisma.mjs',
   'scripts/supabase-settings.mjs',
 ];

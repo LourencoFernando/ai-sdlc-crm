@@ -21,7 +21,7 @@ Object.assign(process.env, supabaseSettings(['DATABASE_URL', 'SUPABASE_URL']), {
   ACCOUNTABLE_FRONTEND: frontend,
 });
 
-if (!prisma('postgres', ['migrate', 'deploy']).ok) {
+if (!(await prisma('postgres', ['migrate', 'deploy'])).ok) {
   console.error("The database couldn't be brought up to date, so Accountable didn't start.");
   process.exit(1);
 }
