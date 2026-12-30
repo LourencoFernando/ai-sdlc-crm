@@ -1,4 +1,4 @@
-import { CalendarDate, lastMonths, monthKey, previousMonth } from './dates';
+import { CalendarDate, lastMonths, monthKey, previousMonth } from '../common/dates';
 import { isLate } from './deal-rules';
 import { followUpStatus } from './follow-ups';
 import { OPEN_STAGES, Stage, STAGE_KEYS, isOpen } from './stages';

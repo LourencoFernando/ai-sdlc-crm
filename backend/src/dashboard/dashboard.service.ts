@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { activityInclude, peopleIds, timelineOrder, toActivityView } from '../common/views';
+import { peopleIds } from '../common/added-by';
+import { activityInclude, timelineOrder, toActivityView } from '../domain/views';
 import { buildDashboard, DashboardDeal } from '../domain/dashboard';
-import { CalendarDate } from '../domain/dates';
+import { CalendarDate } from '../common/dates';
 
 /** Loads the rows and hands them to the domain, which works out every figure (B1–B8). */
 @Injectable()

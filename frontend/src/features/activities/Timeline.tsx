@@ -2,7 +2,7 @@ import { DropdownMenu } from 'radix-ui';
 import { Link } from 'react-router';
 import { ArrowRight, Mail, MoreHorizontal, Pencil, Phone, StickyNote, Trash2 } from 'lucide-react';
 import type { Activity } from '../../api/types';
-import { followUpStatus } from '../../lib/dates';
+import { followUpStatus } from '../../lib/follow-ups';
 import { formatDate, relativeDay } from '../../lib/format';
 import { AddedBy } from '../../components/AddedBy';
 import { DateText } from '../../components/DateText';

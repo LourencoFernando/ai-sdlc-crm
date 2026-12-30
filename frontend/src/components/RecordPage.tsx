@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { ChevronLeft, Pencil, Trash2 } from 'lucide-react';
 import { AddedBy } from './AddedBy';
 import { Button } from './Button';
-import type { PersonRef } from '../api/types';
+import type { PersonRef } from '../api/common';
 import { ApiError } from '../api/client';
 import { NotFound } from '../app/NotFound';
 import { PanelSkeleton } from './Skeleton';

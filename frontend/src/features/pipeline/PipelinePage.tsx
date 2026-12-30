@@ -5,7 +5,7 @@ import { PageHead } from '../../components/PageHead';
 import { SearchBox } from '../../components/SearchBox';
 import { Skeleton } from '../../components/Skeleton';
 import { useForms } from '../../app/forms';
-import { stageProbability, useMeta } from '../../lib/hooks';
+import { stageProbability, useMeta } from '../../lib/meta';
 import { formatMoney, formatNumber } from '../../lib/format';
 import { openTotals } from '../../lib/pipeline';
 import { todayLocal } from '../../lib/dates';

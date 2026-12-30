@@ -1,4 +1,5 @@
 import { request } from './client';
+import type { Ref } from './common';
 import type {
   Activity,
   Contact,
@@ -13,7 +14,6 @@ import type {
   OrganizationDeletePreview,
   OrganizationDetail,
   OrganizationRow,
-  Ref,
 } from './types';
 import type { Stage } from '../lib/stages';
 

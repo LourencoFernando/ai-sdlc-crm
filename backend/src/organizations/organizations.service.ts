@@ -2,19 +2,13 @@ import { Injectable } from '@nestjs/common';
 import type { Person } from '../auth/person';
 import { PrismaService } from '../prisma/prisma.service';
 import { ApiError } from '../common/api-error';
-import { byLastName, byName } from '../domain/names';
+import { byName } from '../common/names';
+import { byLastName } from '../domain/names';
 import { OPEN_STAGES } from '../domain/stages';
 import { organizationDeleteEffect } from '../domain/delete-effects';
 import { CreateOrganizationDto, UpdateOrganizationDto } from './organization.dto';
-import {
-  addedNow,
-  contactSummarySelect,
-  dealListInclude,
-  peopleIds,
-  peopleInclude,
-  toContactSummary,
-  toDealView,
-} from '../common/views';
+import { addedNow, peopleIds, peopleInclude } from '../common/added-by';
+import { contactSummarySelect, dealListInclude, toContactSummary, toDealView } from '../domain/views';
 
 @Injectable()
 export class OrganizationsService {

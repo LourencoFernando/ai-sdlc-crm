@@ -2,7 +2,7 @@ import { ValidationError, ValidationPipe } from '@nestjs/common';
 import { Transform } from 'class-transformer';
 import { ValidateBy, ValidationOptions } from 'class-validator';
 import { ApiError } from './api-error';
-import { isCalendarDate } from '../domain/dates';
+import { isCalendarDate } from './dates';
 
 /** The global pipe: strips unknown fields and answers bad input with 422 and one message per field. */
 export function createValidationPipe(): ValidationPipe {

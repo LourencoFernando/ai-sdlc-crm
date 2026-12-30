@@ -12,7 +12,8 @@ import { Layout } from './Layout';
 import { createQueryClient, refreshAll } from './query-client';
 import { readCollapsed, writeCollapsed } from './sidebar-state';
 import { ToastProvider, useToast } from './toasts';
-import { stageProbability, useToday } from '../lib/hooks';
+import { useToday } from '../lib/hooks';
+import { stageProbability } from '../lib/meta';
 import { todayLocal } from '../lib/dates';
 
 afterEach(() => {

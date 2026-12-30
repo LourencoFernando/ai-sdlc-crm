@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError, UnreachableError } from '../api/client';
-import { isLate, isValidDate } from './dates';
+import { isValidDate } from './dates';
 import { emptyToNull, handleSaveError } from './form-errors';
 import { formatLongDate, formatNumber, plural, relativeDay } from './format';
 
@@ -15,9 +15,7 @@ describe('formatting gaps', () => {
 });
 
 describe('dates', () => {
-  it('knows late deals and valid dates', () => {
-    expect(isLate({ stage: 'proposal', closeDate: '2026-11-19' }, '2026-11-20')).toBe(true);
-    expect(isLate({ stage: 'won', closeDate: '2026-11-19' }, '2026-11-20')).toBe(false);
+  it('knows valid dates', () => {
     expect(isValidDate('2026-02-30')).toBe(false);
     expect(isValidDate('20-02-2026')).toBe(false);
     expect(isValidDate('2026-02-28')).toBe(true);

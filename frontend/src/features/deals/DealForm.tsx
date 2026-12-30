@@ -12,7 +12,7 @@ import type { Deal } from '../../api/types';
 import { handleSaveError } from '../../lib/form-errors';
 import { STAGES, STAGE_LABEL, type Stage } from '../../lib/stages';
 import { addDays, isValidDate, todayLocal } from '../../lib/dates';
-import { stageProbability, useMeta } from '../../lib/hooks';
+import { stageProbability, useMeta } from '../../lib/meta';
 import { refreshAll } from '../../app/query-client';
 import { useToast } from '../../app/toasts';
 

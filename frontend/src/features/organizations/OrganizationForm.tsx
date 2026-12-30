@@ -8,7 +8,7 @@ import { Field } from '../../components/Field';
 import { Button } from '../../components/Button';
 import { api } from '../../api/endpoints';
 import type { Organization } from '../../api/types';
-import { useMeta } from '../../lib/hooks';
+import { useMeta } from '../../lib/meta';
 import { emptyToNull, handleSaveError } from '../../lib/form-errors';
 import { refreshAll } from '../../app/query-client';
 import { useToast } from '../../app/toasts';

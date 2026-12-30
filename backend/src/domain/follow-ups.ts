@@ -1,4 +1,4 @@
-import { addDays, CalendarDate } from './dates';
+import { addDays, CalendarDate } from '../common/dates';
 
 export type FollowUpStatus = 'overdue' | 'due_soon' | 'later' | 'done';
 

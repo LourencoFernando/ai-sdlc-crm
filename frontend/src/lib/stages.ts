@@ -1,3 +1,5 @@
+import type { CalendarDate } from './dates';
+
 /** Stage keys in board order. Labels are UI text; probabilities come from /api/meta. */
 export const STAGES = ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'] as const;
 export type Stage = (typeof STAGES)[number];
@@ -24,6 +26,11 @@ export const STAGE_COLOR: Record<Stage, { pastel: string; chart: string }> = {
 
 export function isOpenStage(stage: string): boolean {
   return (OPEN_STAGES as string[]).includes(stage);
+}
+
+/** Open and past its close date (D4). */
+export function isLate(deal: { stage: string; closeDate: CalendarDate }, today: CalendarDate): boolean {
+  return isOpenStage(deal.stage) && deal.closeDate < today;
 }
 
 export const CONTACT_STATUSES = ['lead', 'qualified', 'customer'] as const;

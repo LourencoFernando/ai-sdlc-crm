@@ -1,6 +1,6 @@
 import { databasePath } from '../config/database';
 import { usesSupabase } from '../config/settings';
-import { localToday } from '../domain/dates';
+import { localToday } from '../common/dates';
 import { createPrismaClient } from '../prisma/create-client';
 import { seedDatabase } from './seed-database';
 

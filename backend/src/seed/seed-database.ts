@@ -1,6 +1,6 @@
 import { Prisma, PrismaClient } from '../generated/sqlite/client';
 import { usesSupabase } from '../config/settings';
-import { CalendarDate } from '../domain/dates';
+import { CalendarDate } from '../common/dates';
 import { SAMPLE_PERSON } from '../domain/sample-person';
 import { buildSampleData, SampleActivity, SampleData } from './sample-data';
 import { clearRecords } from './clear';

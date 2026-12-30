@@ -11,9 +11,9 @@ import { DateText } from '../../components/DateText';
 import { EmptyState } from '../../components/EmptyState';
 import { PanelSkeleton } from '../../components/Skeleton';
 import { useForms } from '../../app/forms';
-import { isLate, todayLocal } from '../../lib/dates';
+import { todayLocal } from '../../lib/dates';
+import { isLate, STAGE_LABEL } from '../../lib/stages';
 import { formatPercent } from '../../lib/format';
-import { STAGE_LABEL } from '../../lib/stages';
 import { Timeline } from '../activities/Timeline';
 
 export function DealPage() {

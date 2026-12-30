@@ -16,8 +16,8 @@ import { Money } from '../../components/Money';
 import { DateText } from '../../components/DateText';
 import { useForms } from '../../app/forms';
 import { formatPercent, plural } from '../../lib/format';
-import { isLate, todayLocal } from '../../lib/dates';
-import { isOpenStage, STAGES } from '../../lib/stages';
+import { todayLocal } from '../../lib/dates';
+import { isLate, isOpenStage, STAGES } from '../../lib/stages';
 
 const searchFields = (d: Deal) => [d.name, d.organization.name, d.contact?.name];
 

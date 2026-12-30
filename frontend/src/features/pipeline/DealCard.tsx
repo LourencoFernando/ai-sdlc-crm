@@ -4,8 +4,7 @@ import type { Deal } from '../../api/types';
 import { Avatar } from '../../components/Avatar';
 import { LatePill } from '../../components/Pills';
 import { formatDate, formatMoney, formatMoneyShort, formatPercent } from '../../lib/format';
-import { isLate } from '../../lib/dates';
-import { STAGE_COLOR } from '../../lib/stages';
+import { isLate, STAGE_COLOR } from '../../lib/stages';
 
 type CardProps = { deal: Deal; today: string; compact?: boolean; overlay?: boolean } & HTMLAttributes<HTMLDivElement>;
 
