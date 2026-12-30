@@ -17,7 +17,7 @@
     "start": "node scripts/start.mjs",
     "seed": "npm run seed -w backend",
     "test": "node scripts/test.mjs",
-    "test:e2e": "npm run build -w backend && playwright test",
+    "test:e2e": "npm run build -w backend && node scripts/e2e.mjs",
     "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
     "check": "node scripts/check.mjs",
     "check:quick": "node scripts/check.mjs --quick",

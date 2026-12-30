@@ -21,7 +21,7 @@ Run `npm run check` before you call a piece of work done, and fix anything that 
 
 - `npm run check:quick`: the same checks without the end-to-end tests, for while you work.
 - `npm run format`: fixes the formatting.
-- `npm test`: the backend (Jest and Supertest), frontend (Vitest) and end-to-end (Playwright, needs Google Chrome) tests. The backend and frontend suites fail below 80% coverage of statements, branches, functions or lines. It starts the app itself, so nothing else needs to be running.
+- `npm test`: the backend (Jest and Supertest), frontend (Vitest) and end-to-end (Playwright, needs Google Chrome) tests. The backend and frontend suites fail below 80% coverage of statements, branches, functions or lines. It starts the app itself, so nothing else needs to be running, and finds free ports, so other worktrees can run it at the same time. For some of the end-to-end tests, run `npm run test:e2e -- e2e/deals.spec.ts` rather than `npx playwright test`.
 
 In a test, after each action wait for what it changes on the screen (focus, path, position) before the next action or a direct read. Don't rely on timing or add fixed waits.
 

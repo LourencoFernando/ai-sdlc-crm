@@ -9,6 +9,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     allowOnly: false,
+    testTimeout: 15_000, // Longer than one wait for the screen (see setup.ts), so a failed wait says what was missing.
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
