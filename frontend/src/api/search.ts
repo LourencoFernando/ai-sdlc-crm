@@ -1,6 +1,6 @@
 import type { Stage } from '../lib/stages';
 import { request } from './client';
-import type { Ref } from './types';
+import type { Ref } from './common';
 
 export interface Matches<T> {
   /** How many matched, of which `results` holds the first few. */

@@ -3,7 +3,8 @@ import type { Person } from '../auth/person';
 import { PrismaService } from '../prisma/prisma.service';
 import { ApiError } from '../common/api-error';
 import { resolveToday } from '../common/today';
-import { activityInclude, addedNow, peopleIds, timelineOrder, toActivityView } from '../common/views';
+import { addedNow, peopleIds } from '../common/added-by';
+import { activityInclude, timelineOrder, toActivityView } from '../domain/views';
 import { CreateActivityDto, UpdateActivityDto } from './activity.dto';
 
 @Injectable()

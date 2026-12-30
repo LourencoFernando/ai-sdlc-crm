@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  followUpLabel,
-  formatDate,
-  formatMoney,
-  formatMoneyShort,
-  formatPercent,
-  initials,
-  relativeDay,
-} from './format';
+import { formatDate, formatMoney, formatMoneyShort, formatPercent, initials, relativeDay } from './format';
 
 describe('formatting', () => {
   it('shows money in whole US dollars with the currency', () => {
@@ -29,14 +21,10 @@ describe('formatting', () => {
     expect(formatDate('2027-01-15', '2026-11-20')).toBe('Jan 15, 2027');
   });
 
-  it('says Today, Tomorrow and 3 days overdue', () => {
+  it('says Today and Tomorrow', () => {
     expect(relativeDay('2026-11-20', '2026-11-20')).toBe('Today');
     expect(relativeDay('2026-11-21', '2026-11-20')).toBe('Tomorrow');
     expect(relativeDay('2026-11-25', '2026-11-20')).toBeNull();
-    expect(followUpLabel('2026-11-17', '2026-11-20')).toBe('3 days overdue');
-    expect(followUpLabel('2026-11-19', '2026-11-20')).toBe('1 day overdue');
-    expect(followUpLabel('2026-11-17', '2026-11-20', true)).toBe('Nov 17');
-    expect(followUpLabel('2026-12-01', '2026-11-30')).toBe('Tomorrow');
   });
 
   it('shows percentages', () => {

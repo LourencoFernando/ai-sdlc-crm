@@ -1,7 +1,7 @@
 import { buildSampleData, SampleData } from './sample-data';
 import { followUpStatus } from '../domain/follow-ups';
 import { isLate } from '../domain/deal-rules';
-import { addDays, lastMonths, monthKey } from '../domain/dates';
+import { addDays, lastMonths, monthKey } from '../common/dates';
 import { STAGE_KEYS, Stage } from '../domain/stages';
 
 function checks(today: string) {

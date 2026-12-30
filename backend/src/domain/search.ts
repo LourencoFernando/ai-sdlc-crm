@@ -1,4 +1,4 @@
-import { byName } from './names';
+import { byName } from '../common/names';
 
 export const MIN_SEARCH_LENGTH = 2;
 export const MAX_RESULTS = 5;

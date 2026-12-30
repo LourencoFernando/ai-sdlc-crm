@@ -1,4 +1,4 @@
-import type { PersonRef } from '../api/types';
+import type { PersonRef } from '../api/common';
 
 /** Who added a record: "Added by Dana Reyes" (U9). */
 export function AddedBy({ person }: { person: PersonRef }) {

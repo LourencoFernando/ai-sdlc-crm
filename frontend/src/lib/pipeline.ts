@@ -1,6 +1,5 @@
 import type { Deal, MoveResult } from '../api/types';
-import { isLate } from './dates';
-import { isOpenStage, STAGES, type Stage } from './stages';
+import { isLate, isOpenStage, STAGES, type Stage } from './stages';
 
 /**
  * The board's pure logic: grouping, totals, search, moving a card, and turning a drop in a

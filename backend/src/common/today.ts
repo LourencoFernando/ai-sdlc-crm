@@ -1,4 +1,4 @@
-import { CalendarDate, isCalendarDate, localToday } from '../domain/dates';
+import { CalendarDate, isCalendarDate, localToday } from './dates';
 import { ApiError } from './api-error';
 
 /**

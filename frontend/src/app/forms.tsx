@@ -5,7 +5,7 @@ import { ContactForm, type ContactDefaults } from '../features/contacts/ContactF
 import { DealForm, type DealDefaults } from '../features/deals/DealForm';
 import { ActivityForm, type ActivityTarget } from '../features/activities/ActivityForm';
 import { DeleteDialog, type DeleteRequest } from '../features/deleting';
-import { useMeta } from '../lib/hooks';
+import { useMeta } from '../lib/meta';
 
 type Open =
   | { kind: 'organization'; record?: Organization }

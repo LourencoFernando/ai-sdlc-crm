@@ -23,27 +23,6 @@ export function daysBetween(a: CalendarDate, b: CalendarDate): number {
   return Math.round((toUtc(b) - toUtc(a)) / 86_400_000);
 }
 
-export type FollowUpStatus = 'overdue' | 'due_soon' | 'later' | 'done';
-
-/** Due soon from today to 7 days ahead, overdue from the day after its date, until done (A5). */
-export function followUpStatus(
-  a: { followUpOn: CalendarDate | null; done: boolean },
-  today: CalendarDate,
-): FollowUpStatus | null {
-  if (!a.followUpOn) return null;
-  if (a.done) return 'done';
-  if (a.followUpOn < today) return 'overdue';
-  if (a.followUpOn <= addDays(today, 7)) return 'due_soon';
-  return 'later';
-}
-
-const OPEN = ['new', 'qualified', 'proposal', 'negotiation'];
-
-/** Open and past its close date (D4). */
-export function isLate(deal: { stage: string; closeDate: CalendarDate }, today: CalendarDate): boolean {
-  return OPEN.includes(deal.stage) && deal.closeDate < today;
-}
-
 export function isValidDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [y, m, d] = value.split('-').map(Number);

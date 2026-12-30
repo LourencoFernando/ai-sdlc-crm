@@ -12,3 +12,4 @@ playwright-report/
 backend/src/generated/
 build/
 .playwright-mcp/
+.claude/worktrees/

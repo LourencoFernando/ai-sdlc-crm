@@ -1,4 +1,4 @@
-import { CalendarDate } from './dates';
+import { CalendarDate } from '../common/dates';
 import { isClosed, isOpen, Stage, stageLabel, stageProbability } from './stages';
 
 export interface DealState {

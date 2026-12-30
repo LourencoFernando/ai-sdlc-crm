@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/endpoints';
 import type { Activity } from '../../api/types';
-import { followUpStatus } from '../../lib/dates';
-import { followUpLabel, formatDate, relativeDay } from '../../lib/format';
+import { formatDate, relativeDay } from '../../lib/format';
+import { followUpLabel, followUpStatus } from '../../lib/follow-ups';
 import { refreshAll } from '../../app/query-client';
 import { useToast } from '../../app/toasts';
 

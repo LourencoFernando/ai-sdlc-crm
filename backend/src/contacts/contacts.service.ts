@@ -2,9 +2,11 @@ import { Injectable } from '@nestjs/common';
 import type { Person } from '../auth/person';
 import { PrismaService } from '../prisma/prisma.service';
 import { ApiError } from '../common/api-error';
-import { byLastName, byName } from '../domain/names';
+import { addedNow, peopleIds, peopleInclude } from '../common/added-by';
+import { byName } from '../common/names';
+import { byLastName } from '../domain/names';
 import { contactDeleteEffect } from '../domain/delete-effects';
-import { addedNow, dealListInclude, peopleIds, peopleInclude, toDealView } from '../common/views';
+import { dealListInclude, toDealView } from '../domain/views';
 import { CONTACT_STATUSES, ContactStatus, CreateContactDto, UpdateContactDto } from './contact.dto';
 
 const contactInclude = { organization: { select: { id: true, name: true } }, ...peopleInclude } as const;

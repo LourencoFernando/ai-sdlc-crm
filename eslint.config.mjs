@@ -8,6 +8,7 @@ import globals from 'globals';
 export default tseslint.config(
   {
     ignores: [
+      '.claude/worktrees/',
       '**/node_modules/',
       '**/build/',
       '**/dist/',

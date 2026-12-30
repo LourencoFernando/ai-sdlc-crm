@@ -10,8 +10,8 @@ import { Money } from '../../components/Money';
 import { DateText } from '../../components/DateText';
 import { EmptyState } from '../../components/EmptyState';
 import { useForms } from '../../app/forms';
-import { isLate, todayLocal } from '../../lib/dates';
-import { isOpenStage } from '../../lib/stages';
+import { todayLocal } from '../../lib/dates';
+import { isLate, isOpenStage } from '../../lib/stages';
 import { websiteHref, websiteLabel } from '../../lib/website';
 
 export function OrganizationPage() {

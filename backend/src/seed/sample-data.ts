@@ -1,4 +1,4 @@
-import { addDays, CalendarDate, daysBetween, lastMonths } from '../domain/dates';
+import { addDays, CalendarDate, daysBetween, lastMonths } from '../common/dates';
 import { Industry } from '../domain/industries';
 import { OPEN_STAGES, Stage, STAGE_KEYS, stageProbability } from '../domain/stages';
 import { stageChangeDescription } from '../domain/deal-rules';

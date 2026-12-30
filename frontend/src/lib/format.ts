@@ -59,13 +59,6 @@ export function relativeDay(date: CalendarDate, today: CalendarDate): string | n
   return null;
 }
 
-/** How a follow-up date reads: "Today", "Tomorrow", "3 days overdue", or the date. */
-export function followUpLabel(date: CalendarDate, today: CalendarDate, done = false): string {
-  const days = daysBetween(today, date);
-  if (!done && days < 0) return `${-days} ${-days === 1 ? 'day' : 'days'} overdue`;
-  return relativeDay(date, today) ?? formatDate(date, today);
-}
-
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${formatNumber(n)} ${n === 1 ? one : many}`;
 }

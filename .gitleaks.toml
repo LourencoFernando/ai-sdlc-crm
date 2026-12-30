@@ -1,5 +1,6 @@
 # Default gitleaks rules. The allowlist covers the git-ignored local .env, which holds
 # local secrets on purpose, and installed or generated files that aren't our code.
+# Worktrees inside this one are scanned by their own runs.
 [extend]
 useDefault = true
 
@@ -11,5 +12,6 @@ paths = [
   '''(^|/)(build|dist|coverage)/''',
   '''^backend/src/generated/''',
   '''^(data|test-results|playwright-report)/''',
+  '''^\.claude/worktrees/''',
   '''\.DS_Store$''',
 ]

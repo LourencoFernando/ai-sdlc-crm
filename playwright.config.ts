@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { AUTH_ENV, AUTH_URL } from './e2e/people';
 import { PORTS } from './e2e/ports';
 
-// The end-to-end tests run on their own ports with a database of their own.
+// Every run has its own ports, away from those of `npm run dev`, and a database of its own.
 const { api: E2E_API_PORT, web: E2E_WEB_PORT, auth: AUTH_PORT } = PORTS;
 
 // Set once in the runner process; workers inherit it, so they all agree on the file.
@@ -36,7 +36,7 @@ if (!chromeIsInstalled()) {
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.spec.ts',
-  outputDir: `test-results/${process.env.E2E_SLOT ?? 0}`,
+  outputDir: `test-results/${process.env.E2E_FIRST_PORT}`,
   fullyParallel: false,
   workers: 1,
   retries: 0,

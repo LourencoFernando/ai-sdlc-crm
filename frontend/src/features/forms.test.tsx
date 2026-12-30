@@ -7,7 +7,7 @@ import { OrganizationForm } from './organizations/OrganizationForm';
 import { ActivityForm } from './activities/ActivityForm';
 import { mockFetch, renderApp } from '../test/render';
 import { contacts, meta, organizations } from '../test/fixtures';
-import { useMeta } from '../lib/hooks';
+import { useMeta } from '../lib/meta';
 import { setUnreachable } from '../app/connection';
 import type { Deal } from '../api/types';
 
