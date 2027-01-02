@@ -48,6 +48,7 @@ describe('upgrading a SQLite database from before people signed in', () => {
     expect(row('deals')).toMatchObject({ id: 9, organization_id: 7, contact_id: 3, value: 100, ...credited });
     expect(row('activities')).toMatchObject({ id: 4, deal_id: 9, contact_id: 3, description: 'Spoke', ...credited });
     expect(row('users')).toMatchObject(SAMPLE_PERSON);
+    expect(row('company_settings')).toBeUndefined();
     expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
   });
 
@@ -62,7 +63,9 @@ describe('the Postgres migrations', () => {
 
   it("turn on row level security for every table, so Supabase's own API gives nothing back", () => {
     const tables = [...sql.matchAll(/CREATE TABLE "(\w+)"/g)].map(([, name]) => name);
-    expect(tables).toEqual(expect.arrayContaining(['users', 'organizations', 'contacts', 'deals', 'activities']));
+    expect(tables).toEqual(
+      expect.arrayContaining(['users', 'organizations', 'contacts', 'deals', 'activities', 'company_settings']),
+    );
     for (const table of [...tables, '_prisma_migrations']) {
       expect(sql).toMatch(new RegExp(`ALTER TABLE (IF EXISTS )?"${table}" ENABLE ROW LEVEL SECURITY;`));
     }

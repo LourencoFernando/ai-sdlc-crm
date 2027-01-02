@@ -9,6 +9,7 @@ import { ContactsModule } from './contacts/contacts.module';
 import { DealsModule } from './deals/deals.module';
 import { ActivitiesModule } from './activities/activities.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { CompanySettingsModule } from './company-settings/company-settings.module';
 import { SearchModule } from './search/search.module';
 
 /** Imported last, so its catch-all comes after every other route. */
@@ -38,6 +39,7 @@ export class AppModule {
         ActivitiesModule,
         DashboardModule,
         SearchModule,
+        CompanySettingsModule,
         ...extra,
         UnknownRouteModule,
       ],

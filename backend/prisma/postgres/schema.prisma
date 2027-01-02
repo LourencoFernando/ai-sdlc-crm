@@ -14,18 +14,19 @@ datasource db {
 
 /// A person who has given their name (U6). The id is theirs in Supabase Auth. Rows are never deleted.
 model User {
-  id                   String         @id
+  id                   String            @id
   name                 String
-  createdAt            DateTime       @default(now()) @map("created_at")
-  updatedAt            DateTime       @updatedAt @map("updated_at")
-  organizationsAdded   Organization[] @relation("OrganizationAddedBy")
-  organizationsUpdated Organization[] @relation("OrganizationUpdatedBy")
-  contactsAdded        Contact[]      @relation("ContactAddedBy")
-  contactsUpdated      Contact[]      @relation("ContactUpdatedBy")
-  dealsAdded           Deal[]         @relation("DealAddedBy")
-  dealsUpdated         Deal[]         @relation("DealUpdatedBy")
-  activitiesAdded      Activity[]     @relation("ActivityAddedBy")
-  activitiesUpdated    Activity[]     @relation("ActivityUpdatedBy")
+  createdAt            DateTime          @default(now()) @map("created_at")
+  updatedAt            DateTime          @updatedAt @map("updated_at")
+  organizationsAdded   Organization[]    @relation("OrganizationAddedBy")
+  organizationsUpdated Organization[]    @relation("OrganizationUpdatedBy")
+  contactsAdded        Contact[]         @relation("ContactAddedBy")
+  contactsUpdated      Contact[]         @relation("ContactUpdatedBy")
+  dealsAdded           Deal[]            @relation("DealAddedBy")
+  dealsUpdated         Deal[]            @relation("DealUpdatedBy")
+  activitiesAdded      Activity[]        @relation("ActivityAddedBy")
+  activitiesUpdated    Activity[]        @relation("ActivityUpdatedBy")
+  settingsUpdated      CompanySettings[]
 
   @@map("users")
 }
@@ -129,4 +130,26 @@ model Activity {
   @@index([dealId])
   @@index([followUpOn, done])
   @@map("activities")
+}
+
+/// The business's own details: one row at most, always with id 1 (K1). Null means not set (K3).
+model CompanySettings {
+  id                 Int      @id
+  companyName        String   @map("company_name")
+  address            String?
+  email              String?
+  phone              String?
+  taxLabel           String?  @map("tax_label")
+  /// Thousandths of a percent, so 8.875% is 8875 and both databases keep it exactly.
+  taxRateThousandths Int?     @map("tax_rate")
+  paymentTermsDays   Int?     @map("payment_terms_days")
+  quotePrefix        String?  @map("quote_prefix")
+  invoicePrefix      String?  @map("invoice_prefix")
+  updatedById        String   @map("updated_by_id")
+  updatedBy          User     @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@index([updatedById])
+  @@map("company_settings")
 }

@@ -11,6 +11,7 @@ import { buildSampleData } from '../src/seed/sample-data';
 import { databasePath } from '../src/config/database';
 import { createPrismaClient } from '../src/prisma/create-client';
 import { SAMPLE_PERSON } from '../src/domain/sample-person';
+import { SAMPLE_SETTINGS } from '../src/seed/sample-settings';
 
 describe('database setting (G3, G4)', () => {
   let t: TestApp;
@@ -35,16 +36,31 @@ describe('database setting (G3, G4)', () => {
     expect(await t.prisma.organization.count()).toBe(25);
     expect(await t.prisma.contact.count()).toBe(80);
     expect(await t.prisma.deal.count()).toBe(60);
+    expect(await t.prisma.companySettings.findMany()).toMatchObject([SAMPLE_SETTINGS]);
 
     await t.prisma.$transaction((tx) => clearRecords(tx));
     expect(await seedIfNew(t.prisma, '2026-11-20')).toBe(false);
     expect(await t.prisma.organization.count()).toBe(0);
+    expect(await t.prisma.companySettings.count()).toBe(0);
   });
 
   it('leaves a database with records alone', async () => {
     await api(t).org({ name: 'Mine' });
     expect(await seedIfNew(t.prisma, '2026-11-20')).toBe(false);
     expect(await t.prisma.organization.count()).toBe(1);
+    expect(await t.prisma.companySettings.count()).toBe(0);
+  });
+
+  it('credits the sample settings to "Sample data", and replaces changed ones on seed (S6)', async () => {
+    const { http } = api(t);
+    await http().patch('/api/settings').send({ companyName: 'Mine', taxRate: 5 }).expect(200);
+    await seedDatabase(t.prisma, '2026-11-20');
+    const { body } = await http().get('/api/settings').expect(200);
+    expect(body).toMatchObject({
+      companyName: 'Larkfield Systems',
+      taxRate: 8.875,
+      updatedBy: { name: 'Sample data' },
+    });
   });
 
   it('credits every sample record to "Sample data" (S5)', async () => {

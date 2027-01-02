@@ -4,10 +4,12 @@ import { CalendarDate } from '../common/dates';
 import { SAMPLE_PERSON } from '../domain/sample-person';
 import { buildSampleData, SampleActivity, SampleData } from './sample-data';
 import { clearRecords } from './clear';
+import { SAMPLE_SETTINGS } from './sample-settings';
+import { SETTINGS_ID } from '../company-settings/company-settings.service';
 
 const credit = { addedById: SAMPLE_PERSON.id, updatedById: SAMPLE_PERSON.id };
 
-/** Replaces all records with fresh sample data built for `today` (G4). Only ever on a local database. */
+/** Replaces all records and the company settings with fresh sample data built for `today` (G4). Only ever on a local database. */
 export async function seedDatabase(prisma: PrismaClient, today: CalendarDate) {
   if (usesSupabase()) throw new Error("The sample data can't replace the team's records in Supabase.");
   const data = buildSampleData(today);
@@ -85,6 +87,10 @@ async function insertSampleData(tx: Prisma.TransactionClient, data: SampleData):
       dealId: dealId(a.dealId),
       createdAt: createdAt(a.occurredOn, seq),
     })),
+  });
+
+  await tx.companySettings.create({
+    data: { id: SETTINGS_ID, ...SAMPLE_SETTINGS, updatedById: SAMPLE_PERSON.id },
   });
 }
 
