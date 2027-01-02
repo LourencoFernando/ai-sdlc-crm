@@ -21,6 +21,6 @@ Products are what the business sells, each with its usual price. The list is the
 
 **Product page.** One header panel, as on the other record pages: the name as the title, the "Archived" pill when it applies, the unit price with its unit and the description as label and value pairs, "Added by Dana Reyes", and Edit and Archive or Restore as outlined pills. A product has no linked records or timeline, so there is nothing below the panel.
 
-**Form.** A dialog titled "New product" or "Edit product" with Name, Unit price (USD) and Unit (a list) side by side, and Description. Saving says "Product saved". Archiving and restoring say "Product archived" and "Product restored".
+**Form.** A dialog titled "New product" or "Edit product" with Name, Unit price (USD) and Unit (a list) side by side, and Description. A new one is saved with "Add product", which says "Product added"; saving an edit says "Product saved". Archiving and restoring say "Product archived" and "Product restored".
 
 **Archived pill.** Canvas with a disabled-border outline and Text color, the same as the Lost pill: an archived product is out of use, and Alert is kept for problems.
