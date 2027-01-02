@@ -66,6 +66,24 @@ describe('who added what (U8)', () => {
     expect((await patch(`/activities/${activity.id}`, { done: true })).body).toMatchObject(edited);
   });
 
+  it('records who adds, edits, archives and restores a product', async () => {
+    const product = await asDana.product({ addedById: NOAH.id, updatedById: NOAH.id });
+    expect(product).toMatchObject({ addedBy: dana, updatedBy: dana });
+    for (const change of [{ unitPriceCents: 5 }, { archived: true }, { archived: false }]) {
+      const as = async (who: ReturnType<typeof api>) =>
+        (
+          await who
+            .http()
+            .patch(`/api/products/${product.id}`)
+            .send({ ...change, updatedById: 'x' })
+            .expect(200)
+        ).body;
+      expect(await as(asNoah)).toMatchObject({ addedBy: dana, updatedBy: noah });
+      expect(await as(asDana)).toMatchObject({ addedBy: dana, updatedBy: dana });
+    }
+    expect((await read('/products'))[0]).not.toHaveProperty('addedById');
+  });
+
   it('credits a move to who moved the card, and leaves cards that only shift', async () => {
     const lower = await asDana.deal(orgId, { stage: 'new' });
     const upper = await asDana.deal(orgId, { stage: 'new' });

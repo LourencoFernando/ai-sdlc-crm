@@ -26,6 +26,8 @@ export function api(t: TestApp, token = t.token) {
       }),
     activity: (body: object) =>
       post('/api/activities', { kind: 'note', description: 'Spoke about pricing', occurredOn: TODAY, ...body }),
+    product: (body: object = {}) =>
+      post('/api/products', { name: 'Support plan', unitPriceCents: 4_950, unit: 'user_month', ...body }),
     move: (id: number, stage: string, index: number) =>
       http().post(`/api/deals/${id}/move`).send({ stage, index, today: TODAY }),
     async column(stage: string): Promise<number[]> {

@@ -5,12 +5,13 @@ import { mockFetch, renderApp } from '../../test/render';
 import { GlobalSearch } from './GlobalSearch';
 
 const none = { total: 0, results: [] };
-const nothing: SearchResults = { organizations: none, contacts: none, deals: none };
+const nothing: SearchResults = { organizations: none, contacts: none, deals: none, products: none };
 const acme = { id: 1, name: 'Acme' };
 const found: SearchResults = {
   organizations: { total: 1, results: [{ ...acme, industry: 'Software' }] },
   contacts: { total: 1, results: [{ id: 10, name: 'Dana Acton', organization: null }] },
   deals: { total: 12, results: [{ id: 7, name: 'Acme renewal', organization: acme, stage: 'proposal' }] },
+  products: none,
 };
 
 const box = () => screen.getByRole('combobox', { name: 'Search organizations, contacts and deals' });

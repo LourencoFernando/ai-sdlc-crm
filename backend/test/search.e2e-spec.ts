@@ -12,6 +12,9 @@ describe('search (F1–F4)', () => {
     await a.contact({ firstName: 'Rey', lastName: 'Marsh' });
     await a.deal(acme.id, { name: '100% renewal' });
     for (let i = 1; i <= 7; i++) await a.deal(cafe.id, { name: `Supply ${i}`, stage: 'won' });
+    await a.product({ name: 'Training day', description: 'With a handbook', unitPriceCents: 145_000, unit: 'day' });
+    const old = await a.product({ name: 'Training video' });
+    await a.http().patch(`/api/products/${old.id}`).send({ archived: true }).expect(200);
   });
   afterAll(() => t.close());
   const find = async (query: string) => (await api(t).http().get(`/api/search${query}`).expect(200)).body;
@@ -54,11 +57,19 @@ describe('search (F1–F4)', () => {
     expect(deals.results).toHaveLength(5);
   });
 
+  it('finds an active product with its price and unit, and not an archived one (R5)', async () => {
+    expect((await find('?q=TRAIN')).products).toEqual({
+      total: 1,
+      results: [{ id: expect.any(Number), name: 'Training day', unitPriceCents: 145_000, unit: 'day' }],
+    });
+    expect((await find('?q=handbook')).products).toEqual(none);
+  });
+
   it("doesn't match emails", async () => {
     expect((await find('?q=findme')).contacts).toEqual(none);
   });
 
   it.each(['', '?q=', '?q=a', '?q=ac&q=me', '?q[a]=acme'])('finds nothing for "%s"', async (query) => {
-    expect(await find(query)).toEqual({ organizations: none, contacts: none, deals: none });
+    expect(await find(query)).toEqual({ organizations: none, contacts: none, deals: none, products: none });
   });
 });
