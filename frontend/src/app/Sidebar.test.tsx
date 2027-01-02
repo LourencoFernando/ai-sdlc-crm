@@ -39,7 +39,7 @@ describe('sidebar', () => {
   it('keeps accessible names on every link when collapsed', () => {
     writeCollapsed(true);
     renderApp(<Harness />);
-    for (const name of ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline', 'New deal']) {
+    for (const name of ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline', 'Products', 'New deal']) {
       expect(screen.getByRole(name === 'New deal' ? 'button' : 'link', { name })).toBeInTheDocument();
     }
   });

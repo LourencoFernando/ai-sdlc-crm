@@ -1,6 +1,15 @@
 import { NavLink, Link } from 'react-router';
 import { Tooltip } from 'radix-ui';
-import { Briefcase, Building2, LayoutDashboard, PanelLeftClose, Plus, SquareKanban, Users } from 'lucide-react';
+import {
+  Briefcase,
+  Building2,
+  LayoutDashboard,
+  Package,
+  PanelLeftClose,
+  Plus,
+  SquareKanban,
+  Users,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 
 const LINKS = [
@@ -9,6 +18,7 @@ const LINKS = [
   { to: '/contacts', label: 'Contacts', icon: Users },
   { to: '/deals', label: 'Deals', icon: Briefcase },
   { to: '/pipeline', label: 'Pipeline', icon: SquareKanban },
+  { to: '/products', label: 'Products', icon: Package },
 ];
 
 /** Only shows a tooltip when the sidebar is collapsed to icons. */

@@ -73,6 +73,17 @@ describe('small display components', () => {
     expect(onDelete).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    [false, 'Archive Support plan'],
+    [true, 'Restore Support plan'],
+  ])('archives or restores in place of deleting, when archived is %s', async (archived, name) => {
+    const onArchive = vi.fn();
+    renderApp(<RowActions name="Support plan" onEdit={() => {}} archived={archived} onArchive={onArchive} />);
+    await userEvent.click(screen.getByRole('button', { name }));
+    expect(onArchive).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument();
+  });
+
   it('names a row action in a tooltip', async () => {
     renderApp(<RowActions name="Acme" onEdit={() => {}} onDelete={() => {}} />);
     await userEvent.hover(screen.getByRole('button', { name: 'Edit Acme' }));

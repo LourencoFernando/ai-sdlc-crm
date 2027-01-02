@@ -8,7 +8,7 @@ test('finds an organization, a contact and a deal from any page, and opens each 
   page,
   request,
 }) => {
-  const box = page.getByRole('combobox', { name: 'Search organizations, contacts and deals' });
+  const box = page.getByRole('combobox', { name: 'Search by name' });
   const organization = (await organizations(request))[3];
   const contact = (await contacts(request))[5];
   const deal = (await deals(request))[7];
@@ -33,7 +33,7 @@ test('finds an organization, a contact and a deal from any page, and opens each 
 });
 
 test('works from the keyboard, and says when nothing matches (F6, F7)', async ({ page, request }) => {
-  const box = page.getByRole('combobox', { name: 'Search organizations, contacts and deals' });
+  const box = page.getByRole('combobox', { name: 'Search by name' });
   const organization = (await organizations(request))[0];
   await page.goto('/');
   await box.fill('no such record');

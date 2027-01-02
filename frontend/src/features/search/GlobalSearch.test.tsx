@@ -14,7 +14,7 @@ const found: SearchResults = {
   products: none,
 };
 
-const box = () => screen.getByRole('combobox', { name: 'Search organizations, contacts and deals' });
+const box = () => screen.getByRole('combobox', { name: 'Search by name' });
 const type = (value: string) => fireEvent.change(box(), { target: { value } });
 const press = (key: string) => fireEvent.keyDown(box(), { key });
 /** Lets the pause after typing pass, and the answer arrive. */
@@ -69,6 +69,18 @@ describe('the search box (F1–F7)', () => {
     type('ac');
     await settle();
     expect(screen.getAllByRole('group')).toHaveLength(1);
+  });
+
+  it('shows a product with its price and unit, and opens it', async () => {
+    const training = { id: 3, name: 'Training day', unitPriceCents: 145_000, unit: 'day' as const };
+    const { router } = open(() => ({ body: { ...nothing, products: { total: 1, results: [training] } } }));
+    type('tr');
+    await settle();
+    const products = screen.getByRole('group', { name: 'Products' });
+    expect(within(products).getByRole('option')).toHaveTextContent('Training dayUSD 1,450.00 per day');
+    press('Enter');
+    await settle();
+    expect(router.state.location.pathname).toBe('/products/3');
   });
 
   it('ignores a late answer to an earlier text', async () => {

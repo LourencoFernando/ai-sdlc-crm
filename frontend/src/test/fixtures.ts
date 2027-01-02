@@ -1,3 +1,4 @@
+import type { Product } from '../api/products';
 import type { Contact, Meta, OrganizationRow } from '../api/types';
 
 export const meta: Meta = {
@@ -67,6 +68,36 @@ export const contacts: Contact[] = [
     status: 'customer',
     organizationId: 2,
     organization: { id: 2, name: 'Brightwater Logistics' },
+    ...stamp,
+  },
+];
+
+export const products: Product[] = [
+  {
+    id: 1,
+    name: 'Consulting',
+    description: null,
+    unitPriceCents: 18_500,
+    unit: 'hour',
+    archived: false,
+    ...stamp,
+  },
+  {
+    id: 2,
+    name: 'Starter license',
+    description: 'The earlier entry license',
+    unitPriceCents: 1_900,
+    unit: 'user_year',
+    archived: true,
+    ...stamp,
+  },
+  {
+    id: 3,
+    name: 'Support plan',
+    description: 'Help by email and phone',
+    unitPriceCents: 4_950,
+    unit: 'user_month',
+    archived: false,
     ...stamp,
   },
 ];

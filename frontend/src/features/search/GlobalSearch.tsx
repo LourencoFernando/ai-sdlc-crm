@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { Briefcase, Building2, Search, Users, type LucideIcon } from 'lucide-react';
+import { Briefcase, Building2, Package, Search, Users, type LucideIcon } from 'lucide-react';
 import type { SearchResults } from '../../api/search';
 import { StagePill } from '../../components/Pills';
+import { priceWithUnit } from '../products/units';
 import { useSearch } from './use-search';
 import './search.css';
 
@@ -19,7 +20,7 @@ interface Group {
   results: Result[];
 }
 
-const LABEL = 'Search organizations, contacts and deals';
+const LABEL = 'Search by name';
 
 /** The box in the top bar that finds any record from any page (docs/specs/search.md). */
 export function GlobalSearch() {
@@ -182,7 +183,7 @@ function ResultRow({
   );
 }
 
-function toGroups({ organizations, contacts, deals }: SearchResults): Group[] {
+function toGroups({ organizations, contacts, deals, products }: SearchResults): Group[] {
   const groups: Group[] = [
     {
       label: 'Organizations',
@@ -213,6 +214,16 @@ function toGroups({ organizations, contacts, deals }: SearchResults): Group[] {
         detail: d.organization.name,
         icon: Briefcase,
         pill: <StagePill stage={d.stage} />,
+      })),
+    },
+    {
+      label: 'Products',
+      total: products.total,
+      results: products.results.map((p) => ({
+        to: `/products/${p.id}`,
+        name: p.name,
+        detail: priceWithUnit(p),
+        icon: Package,
       })),
     },
   ];

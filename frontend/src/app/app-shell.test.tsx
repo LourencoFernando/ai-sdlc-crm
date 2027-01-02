@@ -32,6 +32,7 @@ function FormButtons() {
       <button onClick={() => forms.openActivity({ target: { contact: { id: 10, name: 'Dana Reyes' } } })}>
         activity
       </button>
+      <button onClick={() => forms.openProduct()}>product</button>
       <button onClick={() => forms.confirmDelete({ kind: 'deal', record: { id: 7, name: 'Acme renewal' } })}>
         delete
       </button>
@@ -57,6 +58,7 @@ describe('forms from anywhere', () => {
       ['contact', 'New contact'],
       ['deal', 'New deal'],
       ['activity', 'Log activity'],
+      ['product', 'New product'],
       ['delete', 'Delete Acme renewal?'],
     ];
     for (const [button, title] of cases) {
@@ -69,7 +71,7 @@ describe('forms from anywhere', () => {
 
   it('does nothing outside the provider', async () => {
     renderApp(<FormButtons />);
-    for (const name of ['org', 'contact', 'deal', 'activity', 'delete']) {
+    for (const name of ['org', 'contact', 'deal', 'activity', 'product', 'delete']) {
       await userEvent.click(screen.getByRole('button', { name }));
     }
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
