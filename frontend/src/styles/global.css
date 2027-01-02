@@ -895,6 +895,7 @@ textarea {
   overflow: hidden;
 }
 .table-scroll {
+  position: relative; /* Keeps the hidden "Actions" heading inside, so it can't widen the page. */
   overflow-x: auto;
 }
 .table {

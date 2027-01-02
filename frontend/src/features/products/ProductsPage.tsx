@@ -53,7 +53,7 @@ export function ProductsPage() {
           aria-pressed={showArchived}
           onClick={() => setShowArchived((shown) => !shown)}
         >
-          Show archived <span className="count num">{archivedCount}</span>
+          Show archived {data && <span className="count num">{archivedCount}</span>}
         </button>
       </div>
       {rows ? (

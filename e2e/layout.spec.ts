@@ -33,6 +33,22 @@ for (const width of [1024, 1280, 1440]) {
       expect(Math.max(...heights)).toBeLessThanOrEqual(49);
     });
 
+    test('a wide table scrolls inside its panel, not the page (G6)', async ({ page }) => {
+      for (const path of ['/organizations', '/contacts', '/deals', '/products']) {
+        await page.goto(path);
+        await expect(page.locator('tbody tr').first()).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width);
+      }
+    });
+
+    test('a price and its unit stay on one line on the product page (R7)', async ({ page }) => {
+      await page.goto('/products');
+      await page.getByRole('link', { name: 'Analytics license' }).click();
+      const price = page.getByText('USD 49.50 per user per month');
+      await expect(price).toBeVisible();
+      expect(await price.evaluate((e) => e.getClientRects().length)).toBe(1);
+    });
+
     test('the stage blocks stay inside their panel, with their text (B5, G6)', async ({ page }) => {
       await page.goto('/');
       const blocks = page.locator('.stage-block');

@@ -27,7 +27,7 @@ export function ProductPage() {
       >
         <div className="facts">
           <Fact label="Unit price">
-            <span className="num">{priceWithUnit(product)}</span>
+            <span className="num nowrap">{priceWithUnit(product)}</span>
           </Fact>
           <div className="product-description">
             <Fact label="Description">{product.description ?? <Empty />}</Fact>

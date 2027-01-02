@@ -54,6 +54,13 @@ describe('the products table', () => {
     expect(screen.queryByText('Archived')).not.toBeInTheDocument();
   });
 
+  it('gives no number of archived ones until the products have loaded', async () => {
+    mockFetch({ 'GET /meta': () => ({ body: meta }), 'GET /products': () => ({ body: products }) });
+    renderPage(<ProductsPage />, { pattern: '/products', path: '/products' });
+    expect(showArchived()).toHaveAccessibleName('Show archived');
+    await waitFor(() => expect(showArchived()).toHaveAccessibleName('Show archived 1'));
+  });
+
   it('adds the archived ones, marked, while asked to', async () => {
     await openTable();
     expect(showArchived()).toHaveTextContent('Show archived 1');
