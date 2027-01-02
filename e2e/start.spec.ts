@@ -14,4 +14,6 @@ test('the app opens on the Dashboard with sample data on every screen (G1, crite
   await expect(page.getByText('Showing 1–25 of 60')).toBeVisible();
   await page.getByRole('link', { name: 'Pipeline', exact: true }).click();
   await expect(page.locator('[data-deal-id]').first()).toBeVisible();
+  await page.getByRole('link', { name: 'Products', exact: true }).click();
+  await expect(page.getByText('Showing 1–11 of 11')).toBeVisible();
 });

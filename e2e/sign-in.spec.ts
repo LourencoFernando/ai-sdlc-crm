@@ -8,7 +8,7 @@ test('signed out, every page shows only the sign-in screen, and the backend refu
   page,
   playwright,
 }) => {
-  for (const address of ['/', '/organizations', '/contacts/1', '/deals', '/pipeline', '/nowhere']) {
+  for (const address of ['/', '/organizations', '/contacts/1', '/deals', '/pipeline', '/products', '/nowhere']) {
     await page.goto(address);
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
     await expect(page.getByRole('navigation')).toHaveCount(0);

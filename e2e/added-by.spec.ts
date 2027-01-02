@@ -3,7 +3,9 @@ import { test, expect } from './fixtures';
 
 const details = (page: Page) => page.getByRole('region', { name: 'Details' });
 
-test('a new organization, contact, deal and activity show who added them (U8, U9, criterion 3)', async ({ page }) => {
+test('a new organization, contact, deal, activity and product show who added them (U8, U9, criterion 3)', async ({
+  page,
+}) => {
   const dialog = page.getByRole('dialog');
 
   await page.goto('/organizations');
@@ -39,6 +41,15 @@ test('a new organization, contact, deal and activity show who added them (U8, U9
   await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
   const recent = page.getByRole('region', { name: 'Recent activity' });
   await expect(recent.getByRole('listitem').filter({ hasText: 'Credited call' })).toContainText('Added by Dana Reyes');
+
+  await page.getByRole('link', { name: 'Products', exact: true }).click();
+  await page.getByRole('button', { name: 'New product' }).click();
+  await dialog.getByLabel('Name').fill('Credited product');
+  await dialog.getByLabel('Unit price (USD)').fill('5');
+  await dialog.getByRole('button', { name: 'Add product' }).click();
+  await page.getByRole('link', { name: 'Credited product' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Credited product' })).toBeVisible();
+  await expect(details(page).getByText('Added by Dana Reyes')).toBeVisible();
 });
 
 test('the sample data was added by Sample data', async ({ page }) => {

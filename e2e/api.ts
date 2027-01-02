@@ -38,6 +38,13 @@ export interface OrganizationRow {
   contactCount: number;
 }
 
+export interface ProductRow {
+  id: number;
+  name: string;
+  archived: boolean;
+}
+
 export const deals = (r: APIRequestContext) => apiGet<DealRow[]>(r, '/deals');
 export const contacts = (r: APIRequestContext) => apiGet<ContactRow[]>(r, '/contacts');
 export const organizations = (r: APIRequestContext) => apiGet<OrganizationRow[]>(r, '/organizations');
+export const products = (r: APIRequestContext) => apiGet<ProductRow[]>(r, '/products');

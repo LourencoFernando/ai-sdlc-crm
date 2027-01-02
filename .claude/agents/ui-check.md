@@ -22,6 +22,7 @@ Unless told which pages to check, check all of them, in light mode and then dark
 - `/` Dashboard
 - `/organizations`, `/contacts`, `/deals`, and one record page of each (open the first row)
 - `/pipeline`
+- `/products`, as it opens and with "Show archived" on, and one active and one archived product's page
 - A page that doesn't exist, such as `/nope`
 
 Also check:

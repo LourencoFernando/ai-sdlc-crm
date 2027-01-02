@@ -1,10 +1,10 @@
 import { test, expect } from './fixtures';
-import { contacts, deals, organizations } from './api';
+import { contacts, deals, organizations, products } from './api';
 
 /** The middle of a name in the other case, so it's neither the start nor typed the same way. */
 const part = (name: string) => name.slice(1).toUpperCase();
 
-test('finds an organization, a contact and a deal from any page, and opens each (F1–F5, criterion 4)', async ({
+test('finds an organization, a contact, a deal and a product from any page, and opens each (F1–F5, criterion 4)', async ({
   page,
   request,
 }) => {
@@ -12,6 +12,7 @@ test('finds an organization, a contact and a deal from any page, and opens each 
   const organization = (await organizations(request))[3];
   const contact = (await contacts(request))[5];
   const deal = (await deals(request))[7];
+  const product = (await products(request)).find((p) => !p.archived)!;
   const contactName = `${contact.firstName} ${contact.lastName}`;
 
   await page.goto('/pipeline');
@@ -30,6 +31,11 @@ test('finds an organization, a contact and a deal from any page, and opens each 
   await results.getByRole('group', { name: 'Deals' }).getByText(deal.name, { exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: deal.name })).toBeVisible();
   await expect(page).toHaveURL(`/deals/${deal.id}`);
+
+  await box.fill(part(product.name));
+  await results.getByRole('group', { name: 'Products' }).getByText(product.name, { exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: product.name })).toBeVisible();
+  await expect(page).toHaveURL(`/products/${product.id}`);
 });
 
 test('works from the keyboard, and says when nothing matches (F6, F7)', async ({ page, request }) => {

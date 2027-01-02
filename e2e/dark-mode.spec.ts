@@ -97,6 +97,7 @@ test('every screen follows dark mode (G8, G11)', async ({ page }) => {
     ['Contacts', page.getByText('Showing 1–25 of 80')],
     ['Deals', page.getByText('Showing 1–25 of 60')],
     ['Pipeline', page.locator('[data-deal-id]').first()],
+    ['Products', page.getByText('Showing 1–11 of 11')],
   ] as const) {
     await page.getByRole('link', { name: link, exact: true }).click();
     await expect(ready).toBeVisible();

@@ -19,6 +19,20 @@ for (const width of [1024, 1280, 1440]) {
       expect(await cutOffCells(page)).toEqual([]);
     });
 
+    test('the products table cuts short only long descriptions (R6, G6)', async ({ page }) => {
+      await page.goto('/products');
+      await page.getByRole('button', { name: /^Show archived/ }).click();
+      await expect(page.locator('tbody tr')).toHaveCount(13);
+      const descriptions = await page.locator('tbody td:nth-child(2)').allTextContents();
+      const cutOff = await cutOffCells(page);
+      expect(cutOff.length).toBeGreaterThan(0);
+      expect(cutOff.filter((text) => !descriptions.includes(text!))).toEqual([]);
+      const names = page.locator('tbody .name-cell a');
+      expect(await names.evaluateAll((all) => all.filter((a) => a.scrollWidth > a.clientWidth).length)).toBe(0);
+      const heights = await page.locator('tbody tr').evaluateAll((all) => all.map((row) => row.clientHeight));
+      expect(Math.max(...heights)).toBeLessThanOrEqual(49);
+    });
+
     test('the stage blocks stay inside their panel, with their text (B5, G6)', async ({ page }) => {
       await page.goto('/');
       const blocks = page.locator('.stage-block');
@@ -31,7 +45,7 @@ for (const width of [1024, 1280, 1440]) {
     });
 
     test('row actions stay inside their column (G6)', async ({ page }) => {
-      for (const path of ['/organizations', '/contacts', '/deals']) {
+      for (const path of ['/organizations', '/contacts', '/deals', '/products']) {
         await page.goto(path);
         const cell = page.locator('td.actions').first();
         const edit = cell.getByRole('button').first();
@@ -49,4 +63,17 @@ test('fields side by side in a dialog line up', async ({ page }) => {
   const top = async (name: string | RegExp) => (await form.getByLabel(name).boundingBox())!.y;
   // The dialog moves a little as it opens.
   await expect.poll(async () => Math.abs((await top('Organization')) - (await top(/Main contact/)))).toBeLessThan(0.5);
+});
+
+test('the price and unit of a product line up', async ({ page }) => {
+  await page.goto('/products');
+  await page.getByRole('button', { name: 'New product' }).click();
+  const form = page.getByRole('dialog', { name: 'New product' });
+  const box = async (name: string) => (await form.getByLabel(name, { exact: true }).boundingBox())!;
+  await expect
+    .poll(async () => {
+      const [price, unit] = [await box('Unit price (USD)'), await box('Unit')];
+      return Math.abs(price.y - unit.y) + Math.abs(price.height - unit.height);
+    })
+    .toBeLessThan(1);
 });
