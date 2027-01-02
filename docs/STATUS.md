@@ -113,7 +113,7 @@ The data lives in `data/accountable.db`. Set `ACCOUNTABLE_DB` to use another fil
 
   Seen once:
   - Two existing frontend tests took over a second when timed on a busy computer, and under a second when timed again (found by listing the test times).
-- 2027-01-02: Ran ui-check on the products pages, signed in, in light and dark mode, and fixed three faults it found. A price and its unit stay on one line on the product page, "Show archived" gives no number until the products have loaded, and at 1024px a wide table scrolls inside its panel instead of widening the whole page, on all four tables. Each has a test that failed before the fix. Left for the person to decide: table headings are 48px high, and the brand reference says 40px.
+- 2027-01-02: Ran ui-check on the products pages, signed in, in light and dark mode, and fixed three faults it found. A price and its unit stay on one line on the product page, "Show archived" gives no number until the products have loaded, and at 1024px a wide table scrolls inside its panel instead of widening the whole page, on all four tables. Each has a test that failed before the fix. It also found table headings 48px high where the brand reference said 40px; the reference now says 48px (person's decision).
 
   Seen once:
   - The screenshot at 1024px looked right, so the page scrolling sideways was missed until ui-check measured its width.

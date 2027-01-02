@@ -173,7 +173,7 @@ The one typeface, used everywhere. A geometric sans with friendly rounded termin
 | Icon button | 32px square, round |
 | Input, select | 40px high, 0 × 12px padding |
 | Table row | 48px high |
-| Table heading row | 40px high |
+| Table heading row | 48px high |
 | Pipeline column | 280px wide |
 | Pill | 22px high, 0 × 8px padding |
 | Avatar | 24px (cards), 32px (lists and the user menu's button) |
@@ -248,7 +248,7 @@ Surface, 16px radius, 12px × 16px padding, 1px Border outline. Deal name in lab
 ### Data Table
 **Role:** Organizations, contacts, deals and products
 
-Inside a panel. Headings in label weight, Muted text, 40px row, with a sort arrow on the sorted column. Rows 48px, separated by a 1px Divider line, hover surface on hover, pointer cursor because the row opens the record. Numbers right-aligned in tabular figures.
+Inside a panel. Headings in label weight, Muted text, 48px row, with a sort arrow on the sorted column. Rows 48px, separated by a 1px Divider line, hover surface on hover, pointer cursor because the row opens the record. Numbers right-aligned in tabular figures.
 
 ### Status Pill
 **Role:** A deal's stage, a contact's status, an archived product, Late, Overdue and Due soon
