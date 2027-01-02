@@ -78,10 +78,13 @@ test('leaving with unsaved changes asks first (K8)', async ({ page }) => {
   await companyName(page).fill('Half typed');
   const question = page.getByRole('alertdialog', { name: 'Discard your changes?' });
 
-  await page.getByRole('link', { name: 'Deals', exact: true }).click();
+  const deals = page.getByRole('link', { name: 'Deals', exact: true });
+  await deals.focus();
+  await page.keyboard.press('Enter');
   await expect(question.getByRole('button', { name: 'Keep editing' })).toBeFocused();
   await question.getByRole('button', { name: 'Keep editing' }).click();
   await expect(question).toBeHidden();
+  await expect(deals).toBeFocused();
   await expect(companyName(page)).toHaveValue('Half typed');
 
   await page.goBack();

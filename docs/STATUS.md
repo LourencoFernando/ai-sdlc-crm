@@ -114,3 +114,4 @@ The data lives in `data/accountable.db`. Set `ACCOUNTABLE_DB` to use another fil
   Seen once:
   - `prisma migrate diff` wrote an empty Postgres migration, with no error, because no database address was set (found by reading the file). A made-up local address makes it work, and it still connects to nothing.
   - Reading the settings broke the complexity limit, which the quick check caught before the commit.
+- 2027-01-02: ui-check on the company settings, in both modes: nothing off-brand, and one problem. After "Keep editing", no field had the focus, in every form since the dialogs were written. Fixed in `DiscardChanges.tsx`, with tests for a dialog and for the page. Not checked by eye or by a test: the loading placeholders, leaving through a search result, and signing out with unsaved changes. Left: the review, `docs/IMPROVE.md` and the run against Supabase.

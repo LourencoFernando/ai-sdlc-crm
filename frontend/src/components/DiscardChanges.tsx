@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AlertDialog } from 'radix-ui';
 
 /** Asks before a form's changes are lost. */
@@ -11,11 +11,22 @@ export function DiscardChanges({
   onKeep: () => void;
   onDiscard: () => void;
 }) {
+  const focusedBefore = useRef<Element | null>(null);
   return (
     <AlertDialog.Root open={open} onOpenChange={(o) => !o && onKeep()}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="dialog-backdrop" />
-        <AlertDialog.Content className="dialog narrow">
+        <AlertDialog.Content
+          className="dialog narrow"
+          onOpenAutoFocus={() => {
+            focusedBefore.current = document.activeElement;
+          }}
+          onCloseAutoFocus={(e) => {
+            // Radix gives the focus back only to a button that opens the dialog, and this one has none.
+            e.preventDefault();
+            if (focusedBefore.current instanceof HTMLElement) focusedBefore.current.focus();
+          }}
+        >
           <AlertDialog.Title className="dialog-title">Discard your changes?</AlertDialog.Title>
           <AlertDialog.Description>What you typed in this form will be lost.</AlertDialog.Description>
           <div className="dialog-actions">

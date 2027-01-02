@@ -137,6 +137,18 @@ describe('Dialog', () => {
     expect(screen.getByText('Closed')).toBeInTheDocument();
   });
 
+  it('gives the focus back to the field after "Keep editing"', async () => {
+    render(
+      <Dialog open dirty onClose={() => {}} title="New deal">
+        <input aria-label="Name" />
+      </Dialog>,
+    );
+    await userEvent.click(screen.getByLabelText('Name'));
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+    await waitFor(() => expect(screen.getByLabelText('Name')).toHaveFocus());
+  });
+
   it('warns before leaving the page with changes', () => {
     const { unmount } = render(<Harness dirty />);
     const event = new Event('beforeunload', { cancelable: true });

@@ -37,7 +37,7 @@ The dashboard, tables, timeline, pipeline, sign-in, user menu, company settings 
 
 **Dialogs.** Forms and confirmations open in a centered dialog on the raised surface with a 24px radius, `--shadow-overlay`, a dimmed backdrop, and Cancel (outlined pill) and the main action (filled pill) bottom right. A delete confirmation uses an Alert fill "Delete" button and lists the effects as plain sentences.
 
-**Unsaved changes.** Closing a form that has changes, with Cancel, Escape, the close button or a click on the backdrop, asks "Discard your changes?" with "Keep editing" (outlined pill, focused) and "Discard" (Alert pill). A form with no changes closes straight away. Leaving the page or refreshing with a form open and changed shows the browser's own leave warning. The company settings are a form on a page rather than in a dialog, so going to another page asks the same question (K8).
+**Unsaved changes.** Closing a form that has changes, with Cancel, Escape, the close button or a click on the backdrop, asks "Discard your changes?" with "Keep editing" (outlined pill, focused) and "Discard" (Alert pill). "Keep editing" or Escape puts the focus back where it was before the question. A form with no changes closes straight away. Leaving the page or refreshing with a form open and changed shows the browser's own leave warning. The company settings are a form on a page rather than in a dialog, so going to another page asks the same question (K8).
 
 **Feedback.** Saving shows a short message in the corner ("Deal saved"), with no exclamation marks. Form errors appear under their field in Alert red. Saved messages and tooltips use the inverse colors. Loading shows soft placeholders in the divider color, in the shape of the content.
 

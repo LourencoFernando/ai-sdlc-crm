@@ -140,12 +140,14 @@ describe('leaving (K8)', () => {
     type(/Phone/, '555');
     await waitFor(() => expect(saveButton()).toBeEnabled());
 
+    field(/Phone/).focus();
     await goToDeals(page);
     expect(question()).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
     await waitFor(() => expect(question()).not.toBeInTheDocument());
     expect(path()).toBe('/settings');
     expect(field(/Phone/)).toHaveValue('555');
+    await waitFor(() => expect(field(/Phone/)).toHaveFocus());
 
     await goToDeals(page);
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
