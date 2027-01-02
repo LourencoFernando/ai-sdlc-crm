@@ -1,11 +1,9 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UnreachableError } from '../../api/client';
-import { createQueryClient } from '../../app/query-client';
-import { ThemeProvider } from '../../app/ThemeProvider';
-import { ToastProvider } from '../../app/toasts';
 import { SessionContext, type Session } from '../../auth/session';
+import { CurrentPath } from '../../test/pages';
+import { renderApp } from '../../test/render';
 import { readySession } from '../../test/session';
 import { UserMenu } from './UserMenu';
 
@@ -13,16 +11,11 @@ const saveName = vi.fn<Session['saveName']>();
 const signOut = vi.fn<Session['signOut']>();
 
 function openMenu() {
-  render(
-    <QueryClientProvider client={createQueryClient()}>
-      <ThemeProvider>
-        <SessionContext.Provider value={{ ...readySession, saveName, signOut }}>
-          <ToastProvider>
-            <UserMenu />
-          </ToastProvider>
-        </SessionContext.Provider>
-      </ThemeProvider>
-    </QueryClientProvider>,
+  renderApp(
+    <SessionContext.Provider value={{ ...readySession, saveName, signOut }}>
+      <UserMenu />
+      <CurrentPath />
+    </SessionContext.Provider>,
   );
   fireEvent.keyDown(screen.getByRole('button', { name: 'Your menu, Dana Reyes' }), { key: 'Enter' });
   return screen.getByRole('menu');
@@ -44,7 +37,17 @@ describe('the user menu (U11–U13)', () => {
     expect(menu.getByText('Dana Reyes')).toBeInTheDocument();
     expect(menu.getByText('dana@accountable.example')).toBeInTheDocument();
     expect(menu.getAllByRole('menuitemradio').map((i) => i.textContent?.trim())).toEqual(['Light', 'Dark', 'System']);
-    expect(menu.getAllByRole('menuitem').map((i) => i.textContent?.trim())).toEqual(['Change name', 'Sign out']);
+    expect(menu.getAllByRole('menuitem').map((i) => i.textContent?.trim())).toEqual([
+      'Settings',
+      'Change name',
+      'Sign out',
+    ]);
+  });
+
+  it('opens the company settings', async () => {
+    openMenu();
+    choose('menuitem', 'Settings');
+    await waitFor(() => expect(screen.getByLabelText('Current path')).toHaveTextContent('/settings'));
   });
 
   it('applies a theme at once, marks it, and stays open', () => {

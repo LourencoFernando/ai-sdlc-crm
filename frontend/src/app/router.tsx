@@ -8,6 +8,7 @@ import { ContactsPage } from '../features/contacts/ContactsPage';
 import { ContactPage } from '../features/contacts/ContactPage';
 import { DealsPage } from '../features/deals/DealsPage';
 import { DealPage } from '../features/deals/DealPage';
+import { CompanySettingsPage } from '../features/company-settings/CompanySettingsPage';
 import { PipelinePage } from '../features/pipeline/PipelinePage';
 
 export const router = createBrowserRouter([
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
       { path: '/deals', element: <DealsPage /> },
       { path: '/deals/:id', element: <DealPage /> },
       { path: '/pipeline', element: <PipelinePage /> },
+      { path: '/settings', element: <CompanySettingsPage /> },
       { path: '*', element: <NotFound /> },
     ],
   },

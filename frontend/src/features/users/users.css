@@ -34,3 +34,9 @@
 .menu-check svg {
   color: var(--color-violet-text);
 }
+a.menu-item {
+  color: inherit;
+}
+a.menu-item:hover {
+  text-decoration: none;
+}

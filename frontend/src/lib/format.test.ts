@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatMoney, formatMoneyShort, formatPercent, initials, relativeDay } from './format';
+import {
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  formatMoneyShort,
+  formatPercent,
+  initials,
+  relativeDay,
+} from './format';
 
 describe('formatting', () => {
+  it.each([
+    ['2027-01-02T15:45:00', 'Jan 2, 2027 at 3:45 PM'],
+    ['2027-01-02T09:05:00', 'Jan 2, 2027 at 9:05 AM'],
+    ['2026-12-31T00:00:00', 'Dec 31, 2026 at 12:00 AM'],
+    ['2026-12-31T12:00:00', 'Dec 31, 2026 at 12:00 PM'],
+  ])('shows the moment %s as %s', (local, shown) => {
+    expect(formatDateTime(new Date(local))).toBe(shown);
+  });
+
   it('shows money in whole US dollars with the currency', () => {
     expect(formatMoney(12500)).toBe('USD 12,500');
     expect(formatMoney(0)).toBe('USD 0');

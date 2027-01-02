@@ -1,4 +1,4 @@
-import { CalendarDate, daysBetween } from './dates';
+import { CalendarDate, daysBetween, todayLocal } from './dates';
 
 const money = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -34,6 +34,13 @@ export function formatDate(date: CalendarDate, today?: CalendarDate): string {
   const [y, m, d] = date.split('-').map(Number);
   const short = `${MONTHS[m - 1]} ${d}`;
   return today && today.slice(0, 4) === date.slice(0, 4) ? short : `${short}, ${y}`;
+}
+
+/** A moment as `Jan 2, 2027 at 3:45 PM`, in the browser's time zone. */
+export function formatDateTime(moment: Date): string {
+  const time = moment.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  // Browsers put a narrow space before AM and PM.
+  return `${formatDate(todayLocal(moment))} at ${time.replace(/\s/g, ' ')}`;
 }
 
 export function formatMonth(month: string): string {

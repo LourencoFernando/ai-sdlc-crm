@@ -1,0 +1,12 @@
+/* The company settings page (docs/specs/settings.md) */
+.settings-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--panel-gap);
+}
+.with-unit {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}

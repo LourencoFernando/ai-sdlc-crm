@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlertDialog, Dialog as RDialog } from 'radix-ui';
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import { Dialog as RDialog } from 'radix-ui';
 import { X } from 'lucide-react';
+import { DiscardChanges, useLeaveWarning } from './DiscardChanges';
 
 const CloseContext = createContext<() => void>(() => {});
 
@@ -35,15 +36,7 @@ export function Dialog({
   const contentRef = useRef<HTMLDivElement>(null);
   const requestClose = () => (dirty ? setConfirming(true) : onClose());
 
-  useEffect(() => {
-    if (!open || !dirty) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [open, dirty]);
+  useLeaveWarning(open && dirty);
 
   return (
     <RDialog.Root open={open} onOpenChange={(o) => !o && requestClose()}>
@@ -64,27 +57,14 @@ export function Dialog({
           <CloseContext.Provider value={requestClose}>{children}</CloseContext.Provider>
         </RDialog.Content>
       </RDialog.Portal>
-      <AlertDialog.Root open={confirming} onOpenChange={setConfirming}>
-        <AlertDialog.Portal>
-          <AlertDialog.Overlay className="dialog-backdrop" />
-          <AlertDialog.Content className="dialog narrow">
-            <AlertDialog.Title className="dialog-title">Discard your changes?</AlertDialog.Title>
-            <AlertDialog.Description>What you typed in this form will be lost.</AlertDialog.Description>
-            <div className="dialog-actions">
-              <AlertDialog.Cancel className="btn btn-outline">Keep editing</AlertDialog.Cancel>
-              <AlertDialog.Action
-                className="btn btn-danger"
-                onClick={() => {
-                  setConfirming(false);
-                  onClose();
-                }}
-              >
-                Discard
-              </AlertDialog.Action>
-            </div>
-          </AlertDialog.Content>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+      <DiscardChanges
+        open={confirming}
+        onKeep={() => setConfirming(false)}
+        onDiscard={() => {
+          setConfirming(false);
+          onClose();
+        }}
+      />
     </RDialog.Root>
   );
 }

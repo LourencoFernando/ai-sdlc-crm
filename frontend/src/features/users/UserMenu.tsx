@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { DropdownMenu } from 'radix-ui';
-import { Check, LogOut, Monitor, Moon, Pencil, Sun } from 'lucide-react';
+import { Link } from 'react-router';
+import { Check, LogOut, Monitor, Moon, Pencil, Settings, Sun } from 'lucide-react';
 import { useTheme, type ThemeChoice } from '../../app/theme-state';
 import { useSession } from '../../auth/session';
 import { Avatar } from '../../components/Avatar';
@@ -65,6 +66,11 @@ export function UserMenu() {
               ))}
             </DropdownMenu.RadioGroup>
             <DropdownMenu.Separator className="menu-line" />
+            <DropdownMenu.Item className="menu-item" asChild>
+              <Link to="/settings">
+                <Settings aria-hidden="true" /> Settings
+              </Link>
+            </DropdownMenu.Item>
             <DropdownMenu.Item className="menu-item" onSelect={() => setChangingName(true)}>
               <Pencil aria-hidden="true" /> Change name
             </DropdownMenu.Item>
