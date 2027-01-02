@@ -26,6 +26,8 @@ model User {
   dealsUpdated         Deal[]         @relation("DealUpdatedBy")
   activitiesAdded      Activity[]     @relation("ActivityAddedBy")
   activitiesUpdated    Activity[]     @relation("ActivityUpdatedBy")
+  productsAdded        Product[]      @relation("ProductAddedBy")
+  productsUpdated      Product[]      @relation("ProductUpdatedBy")
 
   @@map("users")
 }
@@ -129,4 +131,26 @@ model Activity {
   @@index([dealId])
   @@index([followUpOn, done])
   @@map("activities")
+}
+
+/// Something the business sells, at its usual price. Archived rather than deleted (R4).
+model Product {
+  id             Int      @id @default(autoincrement())
+  name           String
+  /// The name as the backend compares it, so that two products can't share one (R2).
+  nameKey        String   @unique @map("name_key")
+  description    String?
+  unitPriceCents Int      @map("unit_price_cents")
+  unit           String
+  archived       Boolean  @default(false)
+  addedById      String   @map("added_by_id")
+  addedBy        User     @relation("ProductAddedBy", fields: [addedById], references: [id], onDelete: Restrict)
+  updatedById    String   @map("updated_by_id")
+  updatedBy      User     @relation("ProductUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([addedById])
+  @@index([updatedById])
+  @@map("products")
 }

@@ -57,12 +57,34 @@ describe('upgrading a SQLite database from before people signed in', () => {
   });
 });
 
+describe('upgrading a SQLite database from before products', () => {
+  it('adds an empty table and keeps every record', () => {
+    const all = migrations('sqlite');
+    const products = all.findIndex((sql) => sql.includes('CREATE TABLE "products"'));
+    const db = new DatabaseSync(':memory:');
+    all.slice(0, products).forEach((sql) => db.exec(sql));
+    const at = '2026-12-27T10:00:00.000+00:00';
+    db.exec(`
+      INSERT INTO users (id, name, updated_at) VALUES ('dana', 'Dana Reyes', '${at}');
+      INSERT INTO organizations (id, name, added_by_id, updated_by_id, updated_at)
+        VALUES (7, 'Acme', 'dana', 'dana', '${at}');`);
+    const rows = () => ['users', 'organizations'].map((table) => db.prepare(`SELECT * FROM ${table}`).all());
+    const before = rows();
+    all.slice(products).forEach((sql) => db.exec(sql));
+    expect(rows()).toEqual(before);
+    expect(db.prepare('SELECT count(*) AS n FROM products').get()).toEqual({ n: 0 });
+    db.close();
+  });
+});
+
 describe('the Postgres migrations', () => {
   const sql = migrations('postgres').join('\n');
 
   it("turn on row level security for every table, so Supabase's own API gives nothing back", () => {
     const tables = [...sql.matchAll(/CREATE TABLE "(\w+)"/g)].map(([, name]) => name);
-    expect(tables).toEqual(expect.arrayContaining(['users', 'organizations', 'contacts', 'deals', 'activities']));
+    expect(tables).toEqual(
+      expect.arrayContaining(['users', 'organizations', 'contacts', 'deals', 'activities', 'products']),
+    );
     for (const table of [...tables, '_prisma_migrations']) {
       expect(sql).toMatch(new RegExp(`ALTER TABLE (IF EXISTS )?"${table}" ENABLE ROW LEVEL SECURITY;`));
     }

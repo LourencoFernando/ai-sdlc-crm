@@ -5,8 +5,10 @@ import { PrismaClient } from '../src/generated/sqlite/client';
 import { PrismaClient as PostgresClient } from '../src/generated/postgres/client';
 import { createTestApp, TestApp } from './support/test-app';
 import { api } from './support/api';
-import { seedDatabase, seedIfNew } from '../src/seed/seed-database';
+import { addProductsIfNone, seedDatabase, seedIfNew } from '../src/seed/seed-database';
 import { clearRecords } from '../src/seed/clear';
+import { seedOnStart } from '../src/seed/seed-on-start';
+import { SAMPLE_PRODUCTS } from '../src/seed/sample-products';
 import { buildSampleData } from '../src/seed/sample-data';
 import { databasePath } from '../src/config/database';
 import { createPrismaClient } from '../src/prisma/create-client';
@@ -35,6 +37,7 @@ describe('database setting (G3, G4)', () => {
     expect(await t.prisma.organization.count()).toBe(25);
     expect(await t.prisma.contact.count()).toBe(80);
     expect(await t.prisma.deal.count()).toBe(60);
+    expect(await t.prisma.product.count()).toBe(13);
 
     await t.prisma.$transaction((tx) => clearRecords(tx));
     expect(await seedIfNew(t.prisma, '2026-11-20')).toBe(false);
@@ -100,6 +103,47 @@ describe('database setting (G3, G4)', () => {
     expect(res.body.headline.lateDeals).toBe(4);
     expect(res.body.months.every((m: { won: number; lost: number }) => m.won > 0 && m.lost > 0)).toBe(true);
     expect(res.body.recent).toHaveLength(10);
+  });
+});
+
+describe('the sample products in a database already in use (G4)', () => {
+  let t: TestApp;
+  beforeEach(async () => {
+    t = await createTestApp();
+    await api(t).org({ name: 'Mine' });
+  });
+  afterEach(() => t.close());
+
+  it('are added on start, once, and nothing else is touched', async () => {
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const before = await t.prisma.organization.findMany();
+    await seedOnStart(t.app);
+    await seedOnStart(t.app);
+    expect(log.mock.calls).toEqual([['No products yet: added the sample products.']]);
+    log.mockRestore();
+
+    const products = await t.prisma.product.findMany({ include: { addedBy: true, updatedBy: true } });
+    expect(products.map((p) => p.name).sort()).toEqual(SAMPLE_PRODUCTS.map((p) => p.name).sort());
+    for (const p of products) {
+      expect([p.addedBy.name, p.updatedBy.name]).toEqual(['Sample data', 'Sample data']);
+    }
+    expect(await t.prisma.organization.findMany()).toEqual(before);
+    expect(await t.prisma.contact.count()).toBe(0);
+  });
+
+  it("don't come back once every product is archived", async () => {
+    await addProductsIfNone(t.prisma);
+    await t.prisma.product.updateMany({ data: { archived: true } });
+    expect(await addProductsIfNone(t.prisma)).toBe(false);
+    expect(await t.prisma.product.count({ where: { archived: false } })).toBe(0);
+  });
+
+  it('are replaced with fresh ones on seed', async () => {
+    await addProductsIfNone(t.prisma);
+    await t.prisma.product.updateMany({ data: { unitPriceCents: 1 } });
+    await seedDatabase(t.prisma, '2026-11-20');
+    expect(await t.prisma.product.count()).toBe(13);
+    expect(await t.prisma.product.count({ where: { unitPriceCents: 1 } })).toBe(0);
   });
 });
 

@@ -13,7 +13,7 @@ async function main(): Promise<void> {
     const counts = await seedDatabase(prisma, localToday());
     console.log(
       `Sample data loaded into ${file}: ${counts.organizations} organizations, ${counts.contacts} contacts, ` +
-        `${counts.deals} deals and ${counts.activities} activities.`,
+        `${counts.deals} deals, ${counts.activities} activities and ${counts.products} products.`,
     );
   } finally {
     await prisma.$disconnect();

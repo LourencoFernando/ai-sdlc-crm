@@ -1,8 +1,10 @@
 import { Prisma, PrismaClient } from '../generated/sqlite/client';
 import { usesSupabase } from '../config/settings';
 import { CalendarDate } from '../common/dates';
+import { nameKey } from '../common/names';
 import { SAMPLE_PERSON } from '../domain/sample-person';
 import { buildSampleData, SampleActivity, SampleData } from './sample-data';
+import { SAMPLE_PRODUCTS } from './sample-products';
 import { clearRecords } from './clear';
 
 const credit = { addedById: SAMPLE_PERSON.id, updatedById: SAMPLE_PERSON.id };
@@ -20,6 +22,7 @@ export async function seedDatabase(prisma: PrismaClient, today: CalendarDate) {
     contacts: data.contacts.length,
     deals: data.deals.length,
     activities: data.activities.length,
+    products: SAMPLE_PRODUCTS.length,
   };
 }
 
@@ -35,6 +38,7 @@ export async function seedIfNew(prisma: PrismaClient, today: CalendarDate): Prom
       await tx.contact.count(),
       await tx.deal.count(),
       await tx.activity.count(),
+      await tx.product.count(),
     ];
     if (counts.some((n) => n > 0)) return false;
     await insertSampleData(tx, buildSampleData(today));
@@ -43,11 +47,31 @@ export async function seedIfNew(prisma: PrismaClient, today: CalendarDate): Prom
 }
 
 /**
+ * Gives the sample products to a database in use from before products existed, the team's in Supabase
+ * included, and touches nothing else (G4). Products can't be deleted, so this can't happen twice.
+ */
+export async function addProductsIfNone(prisma: PrismaClient): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    if ((await tx.product.count()) > 0) return false;
+    await addSamplePerson(tx);
+    await insertSampleProducts(tx);
+    return true;
+  });
+}
+
+const addSamplePerson = (tx: Prisma.TransactionClient) =>
+  tx.user.upsert({ where: { id: SAMPLE_PERSON.id }, create: SAMPLE_PERSON, update: {} });
+
+const insertSampleProducts = (tx: Prisma.TransactionClient) =>
+  tx.product.createMany({ data: SAMPLE_PRODUCTS.map((p) => ({ ...p, nameKey: nameKey(p.name), ...credit })) });
+
+/**
  * The database gives every id. The ids in `data` only link the sample records to each other, so they
  * are swapped for the real ones: Postgres doesn't count ids it didn't give, and would hand them out again.
  */
 async function insertSampleData(tx: Prisma.TransactionClient, data: SampleData): Promise<void> {
-  await tx.user.upsert({ where: { id: SAMPLE_PERSON.id }, create: SAMPLE_PERSON, update: {} });
+  await addSamplePerson(tx);
+  await insertSampleProducts(tx);
 
   const organizations = await tx.organization.createManyAndReturn({
     data: data.organizations.map((o) => ({ ...withoutId(o), ...credit })),

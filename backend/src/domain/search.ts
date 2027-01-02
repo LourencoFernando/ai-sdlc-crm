@@ -1,4 +1,4 @@
-import { byName } from '../common/names';
+import { byName, nameKey } from '../common/names';
 
 export const MIN_SEARCH_LENGTH = 2;
 export const MAX_RESULTS = 5;
@@ -9,13 +9,10 @@ export interface Matches<T> {
   results: T[];
 }
 
-/** Ignores case, accented letters included, and whether an accent is stored as one character or two (F2). */
-const normalize = (text: string): string => text.normalize('NFC').toLowerCase();
-
 /** Null when there's too little to search for (F3). */
 export function searchText(typed: unknown): string | null {
   if (typeof typed !== 'string') return null;
-  const text = normalize(typed.trim());
+  const text = nameKey(typed);
   return [...text].length < MIN_SEARCH_LENGTH ? null : text;
 }
 
@@ -24,7 +21,7 @@ export function search<T extends { name: string }>(records: T[], text: string): 
   const starting: T[] = [];
   const others: T[] = [];
   for (const record of records) {
-    const at = normalize(record.name).indexOf(text);
+    const at = nameKey(record.name).indexOf(text);
     if (at === 0) starting.push(record);
     else if (at > 0) others.push(record);
   }

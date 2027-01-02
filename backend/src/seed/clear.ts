@@ -6,4 +6,5 @@ export async function clearRecords(tx: Prisma.TransactionClient): Promise<void> 
   await tx.deal.deleteMany();
   await tx.contact.deleteMany();
   await tx.organization.deleteMany();
+  await tx.product.deleteMany();
 }
