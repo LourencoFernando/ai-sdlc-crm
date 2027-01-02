@@ -108,6 +108,11 @@ test('every screen follows dark mode (G8, G11)', async ({ page }) => {
   await page.locator('tbody tr').first().click();
   await expect(page.getByRole('list', { name: 'Timeline' })).toBeVisible();
   await expect(page.locator('.panel').first()).toHaveCSS('background-color', DARK.surface);
+
+  await openUserMenu(page);
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await expect(page.getByLabel('Company name')).toHaveCSS('background-color', DARK.surface);
+  await expect(page.getByRole('region', { name: 'Tax' })).toHaveCSS('background-color', DARK.surface);
 });
 
 test('dialogs, menus, tooltips, toasts and charts follow dark mode', async ({ page }) => {

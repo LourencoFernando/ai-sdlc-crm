@@ -22,6 +22,7 @@ Unless told which pages to check, check all of them, in light mode and then dark
 - `/` Dashboard
 - `/organizations`, `/contacts`, `/deals`, and one record page of each (open the first row)
 - `/pipeline`
+- `/settings` (from the user menu)
 - A page that doesn't exist, such as `/nope`
 
 Also check:

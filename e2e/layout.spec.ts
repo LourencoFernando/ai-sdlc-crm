@@ -30,6 +30,21 @@ for (const width of [1024, 1280, 1440]) {
       expect(await cutOff).toBe(0);
     });
 
+    test('the company settings keep two columns and cut nothing off (G6)', async ({ page }) => {
+      await page.goto('/settings');
+      await expect(page.getByLabel('Company name')).toBeVisible();
+      const box = async (name: string) => (await page.getByRole('region', { name }).boundingBox())!;
+      const [company, tax, documents] = [await box('Company'), await box('Tax'), await box('Quotes and invoices')];
+      expect(tax.x).toBeGreaterThan(company.x + company.width);
+      expect(tax.y).toBeCloseTo(company.y, 0);
+      expect(documents.x).toBeCloseTo(tax.x, 0);
+      expect(documents.x + documents.width).toBeLessThanOrEqual(width);
+      const cutOff = await page
+        .locator('main input, main .field-label, main h2')
+        .evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+      expect(cutOff).toEqual([]);
+    });
+
     test('row actions stay inside their column (G6)', async ({ page }) => {
       for (const path of ['/organizations', '/contacts', '/deals']) {
         await page.goto(path);

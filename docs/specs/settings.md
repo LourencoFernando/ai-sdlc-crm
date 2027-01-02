@@ -29,7 +29,7 @@ The business's own details, kept for the quotes and invoices that will use them.
 
 "Settings" in the user menu (U11) opens the page at `/settings`. It isn't in the sidebar, so no section is highlighted there.
 
-- **Header.** The page title "Settings" on the left, with the K5 or K6 line below it in muted text, and a primary "Save" button on the right. Save is disabled until something changes, and while saving.
+- **Header.** The page title "Settings" on the left, with the K5 or K6 line below it in muted text, and a primary "Save" button on the right. Save is disabled until something changes, and while saving, when it says "Saving…" and the fields can't be edited.
 - **Panels.** Two columns of surface panels with 24px gaps, each with an 18px title. On the left, "Company": company name, address (a text area), email and phone. On the right, "Tax" (label and rate) above "Quotes and invoices" (payment terms, quote prefix and invoice prefix). It keeps both columns at 1024px.
 - **Fields.** Labels above and errors below, as in other forms, with "(optional)" on every field but the company name. The tax rate shows "%" and the payment terms "days" in muted text beside the input, and both numbers use tabular figures.
 - **Saving.** A save says "Settings saved", updates the line under the title and leaves the person on the page. A refused save puts the focus on the first wrong field. If the save can't reach the backend, the page keeps what was typed and says the changes weren't saved (G9).
