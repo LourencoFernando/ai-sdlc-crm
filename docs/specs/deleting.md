@@ -1,5 +1,7 @@
 # Deleting
 
+Products aren't deleted but archived, which can be undone (R4).
+
 - **X1** An organization with deals can't be deleted. The dialog says so, lists the deals with links so the user can reassign or delete them, and only offers Close.
 - **X2** Deleting an organization with no deals unlinks its contacts. The dialog says "Its 4 contacts will be kept without an organization."
 - **X3** Deleting a contact deletes its activities and unlinks it from the deals where it's the main contact. The dialog gives both counts.

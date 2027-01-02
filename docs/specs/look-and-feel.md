@@ -2,7 +2,7 @@
 
 The look follows the brand skill and its `DESIGN.md`, which take priority over any general design guidance. The brand's Avoid and Tone sections take priority over `DESIGN.md`.
 
-The mockups are in `docs/mockups/2-pipeline-first/` (dashboard, pipeline and contacts, light mode) and `docs/mockups/3-dark-mode/` (the same screens with the token names and the Dark mode switch, dark by default; `?theme=light` shows light mode), and the Screens section below and the Screen sections of the dashboard, tables, pipeline, activities, users and search files describe them. The mockups come from before the top bar, so they lack it and still show the Dark mode switch in the sidebar. Where a mockup and this spec disagree, the spec wins.
+The mockups are in `docs/mockups/2-pipeline-first/` (dashboard, pipeline and contacts, light mode) and `docs/mockups/3-dark-mode/` (the same screens with the token names and the Dark mode switch, dark by default; `?theme=light` shows light mode), and the Screens section below and the Screen sections of the dashboard, tables, pipeline, activities, users and search files describe them. Products has no mockup. The mockups come from before the top bar, so they lack it and still show the Dark mode switch in the sidebar. Where a mockup and this spec disagree, the spec wins.
 
 ## Brand reference
 
@@ -24,16 +24,16 @@ In short:
 
 ## Layout
 
-- A surface sidebar, fixed on the left and 240px wide, holds the Accountable logo, a primary "New deal" button, then Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon. The current section is shown in Violet text with a Periwinkle Wash pill behind it. A "Collapse menu" button at the bottom shrinks it to 72px, showing icons only with tooltips; the choice is remembered per browser.
+- A surface sidebar, fixed on the left and 240px wide, holds the Accountable logo, a primary "New deal" button, then Dashboard, Organizations, Contacts, Deals, Pipeline and Products, each with an icon (a box for Products). The current section is shown in Violet text with a Periwinkle Wash pill behind it. A "Collapse menu" button at the bottom shrinks it to 72px, showing icons only with tooltips; the choice is remembered per browser.
 - A top bar runs across the top of the content, with the search box on the left (see [Search](search.md)) and the user menu's initials button on the right (see [Users](users.md)). It sits straight on the canvas with 16px above and below and the same 32px side padding as the page, with no background, outline or line of its own, and scrolls away with the page.
 - Content fills the width beside the sidebar, with 32px side padding. Pipeline columns grow to fill the width and the board scrolls sideways if they don't fit.
 - Below the top bar, every page starts with its title on the left and its main action (a violet pill, or an outlined one on the dashboard) on the right.
 
 ## Screens
 
-The dashboard, tables, timeline, pipeline, sign-in, user menu and search screens are in their own area files.
+The dashboard, tables, products, timeline, pipeline, sign-in, user menu and search screens are in their own area files.
 
-**Record pages.** A header panel with the record's name as the page title, its key facts as label and value pairs, "Added by Dana Reyes" in muted text below them, its status or stage pill, and Edit and Delete. Below it, two columns: on the left, the linked records (contacts and deals as compact lists); on the right, the timeline with "Log activity" at the top.
+**Record pages.** A header panel with the record's name as the page title, its key facts as label and value pairs, "Added by Dana Reyes" in muted text below them, its status or stage pill, and Edit and Delete. Below it, two columns: on the left, the linked records (contacts and deals as compact lists); on the right, the timeline with "Log activity" at the top. A product's page has only the header panel, with Archive or Restore in place of Delete (see [Products](products.md#screen)).
 
 **Dialogs.** Forms and confirmations open in a centered dialog on the raised surface with a 24px radius, `--shadow-overlay`, a dimmed backdrop, and Cancel (outlined pill) and the main action (filled pill) bottom right. A delete confirmation uses an Alert fill "Delete" button and lists the effects as plain sentences.
 
@@ -56,7 +56,7 @@ The design, here and in the other area files, holds in both modes: dark mode kee
 
 ## Formatting
 
-- **Money:** `USD 12,500`, whole dollars, using `Intl.NumberFormat("en-US", { style: "currency", currency: "USD", currencyDisplay: "code", maximumFractionDigits: 0 })`. Short form on charts and pipeline columns: `USD 1.2M`, `USD 85K`.
+- **Money:** `USD 12,500`, whole dollars, using `Intl.NumberFormat("en-US", { style: "currency", currency: "USD", currencyDisplay: "code", maximumFractionDigits: 0 })`. Product prices always have two decimals: `USD 49.50`, `USD 1,200.00`, followed by the unit in lower case outside the table: `USD 49.50 per user per month` (R8). Short form on charts and pipeline columns: `USD 1.2M`, `USD 85K`.
 - **Dates:** `Nov 20, 2026` in tables and record details. Pipeline cards, timelines, follow-ups and recent activity leave out the year when it's the current one: `Nov 20`. On timelines and follow-ups, add "Today", "Tomorrow" or "3 days overdue" where it helps.
 - **Percentages:** `75%`.
 - **Labels:** short, in sentence case, in plain business English: "New deal", "Log activity", "Mark done", "No deals match your search".

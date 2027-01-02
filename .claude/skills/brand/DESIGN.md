@@ -29,7 +29,7 @@ The light swatch names (Ink, Slate, Cloud, Snow…) are kept as names for the li
 | `--color-text` | Ink `#333333` | `#e7e8ef` | Primary text, headings, button labels. Neither mode uses pure black or pure white for text |
 | `--color-text-muted` | Slate `#535768` | `#a4a8bb` | Secondary text, labels, navigation links, icons, axis labels, the Lost chart color |
 | `--color-text-faint` | Iron `#808080` | `#7c8094` | Disabled icons and input placeholders only. Too faint for text people need to read |
-| `--color-canvas` | Cloud `#f5f6f8` | `#14151b` | Page canvas, pipeline board, neutral button fills, the Lost pill. The floor everything sits on |
+| `--color-canvas` | Cloud `#f5f6f8` | `#14151b` | Page canvas, pipeline board, neutral button fills, the Lost and Archived pills. The floor everything sits on |
 | `--color-surface` | Snow `#ffffff` | `#1d1e27` | Panels, cards, sidebar, input fields, table rows |
 | `--color-surface-raised` | Snow `#ffffff` | `#262834` | Dialogs, menus, select lists, chart tooltips: things that float above a panel |
 | `--color-surface-hover` | Periwinkle `#e7ecff` | `#272a40` | Hover on rows, menu items and icon buttons |
@@ -38,7 +38,7 @@ The light swatch names (Ink, Slate, Cloud, Snow…) are kept as names for the li
 | `--color-border` | Border `#c3c7d6` | `#3b3e4f` | 1px outline on every side of panels, cards, the search field and the Lost column header |
 | `--color-border-soft` | Mist `#d0d4e4` | `#323546` | Light card outlines where a shadow isn't enough |
 | `--color-border-input` | Pebble `#dddfeb` | `#454859` | Input borders, outlined pill buttons, checkboxes |
-| `--color-border-disabled` | Fog `#cacbcd` | `#4b4e5c` | Outline of the Lost pill, disabled borders |
+| `--color-border-disabled` | Fog `#cacbcd` | `#4b4e5c` | Outline of the Lost and Archived pills, disabled borders |
 | `--color-divider` | Shadow Dust `#e6e7ea` | `#2b2d39` | Lines between table rows, chart gridlines, probability bar tracks |
 | `--color-backdrop` | Ink at 40%, `rgb(51 51 51 / 0.4)` | `rgb(0 0 0 / 0.6)` | Behind dialogs |
 
@@ -88,6 +88,7 @@ The same tokens in both modes; each token carries its own dark value.
 | Won | Mint | Forest |
 | Lost | Canvas with a disabled-border outline | Muted text |
 | Lead / Qualified / Customer | Sky / Periwinkle Wash / Mint | — |
+| Archived (products) | Canvas with a disabled-border outline | — |
 | Late, Overdue | Alert Wash, Alert text | Alert |
 | Due soon | Apricot Wash | — |
 
@@ -225,7 +226,7 @@ Surface background, 1px input border, full pill radius, Text color. Hover fills 
 Filled Alert fill, On-fill text, full pill radius, Alert fill hover. Only in confirmations.
 
 ### Icon Button
-**Role:** Row actions (edit, delete) and small tools
+**Role:** Row actions (edit, delete, archive, restore) and small tools
 
 32px round, Muted text icon, transparent background, hover surface on hover, always with a tooltip and an accessible name.
 
@@ -245,12 +246,12 @@ One pastel background, 24px radius, 24px padding, small Muted text label above a
 Surface, 16px radius, 12px × 16px padding, 1px Border outline. Deal name in label weight, organization in Muted text below, then value and probability on one line, close date and the contact's avatar on the next. A late deal carries a Late pill. While dragging it lifts with the lifted shadow and a 2° tilt; the drop place shows as a dashed Violet outline, 16px radius, filled with Drop place.
 
 ### Data Table
-**Role:** Organizations, contacts and deals
+**Role:** Organizations, contacts, deals and products
 
 Inside a panel. Headings in label weight, Muted text, 40px row, with a sort arrow on the sorted column. Rows 48px, separated by a 1px Divider line, hover surface on hover, pointer cursor because the row opens the record. Numbers right-aligned in tabular figures.
 
 ### Status Pill
-**Role:** A deal's stage, a contact's status, Late, Overdue and Due soon
+**Role:** A deal's stage, a contact's status, an archived product, Late, Overdue and Due soon
 
 22px high, 6px radius, pastel background from the stage and status table, Text color (Alert text on Alert Wash), caption size and weight.
 
@@ -260,7 +261,7 @@ Inside a panel. Headings in label weight, Muted text, 40px row, with a sort arro
 Round, Periwinkle Wash background, Violet text initials in caption weight. Overlapping avatars get a 2px ring in Surface.
 
 ### Sidebar
-**Role:** Top-level navigation between Dashboard, Organizations, Contacts, Deals and Pipeline
+**Role:** Top-level navigation between Dashboard, Organizations, Contacts, Deals, Pipeline and Products
 
 Surface, fixed to the left edge, full height, 240px wide. From the top: the Accountable logo, the primary "New deal" button, then one 40px link per section with an 18px Lucide icon and its name in label weight and Muted text. The current section is Violet text on a Periwinkle Wash pill. At the bottom, a 40px row styled like the links: "Collapse menu", which shrinks the sidebar to 72px, showing only the logo mark, a round plus button and the icons, each with a tooltip and accessible name. The choice is remembered per browser. The sidebar is told apart from the canvas by its Surface color, with no edge line.
 

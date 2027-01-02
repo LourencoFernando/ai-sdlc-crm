@@ -76,18 +76,19 @@ The settings live in `.env`, which git ignores:
 
 ```
 backend/src/
-  common/       what any area needs: who added and last changed a record, checks on what's sent, errors, dates, sorting by name
+  common/       what any area needs: who added and last changed a record, checks on what's sent, errors, dates, sorting and comparing names
   auth/         the token check and the signed-in person
   config/       settings and the database address
   prisma/       the database client
   domain/       the CRM's rules and record shapes: stages, deals, follow-ups, positions, delete effects, search, dashboard figures
   organizations/, contacts/, deals/, activities/, dashboard/, search/, meta/
-                the CRM's areas, each with its controller and service
+                the CRM's areas, each with its controller and service; search/ covers products too
+  products/     the price list
   seed/         the sample data
   test-support/ the reset route for the end-to-end tests
 ```
 
-A business area beside the CRM, such as products or invoices, gets a folder of its own. It imports from `common/`, `auth/`, `config/` and `prisma/`, and never from `domain/` or the CRM's areas. `common/` imports nothing from them either.
+A business area beside the CRM, such as products, or invoices later, gets a folder of its own. It imports from `common/`, `auth/`, `config/` and `prisma/`, and never from `domain/` or the CRM's areas. `common/` imports nothing from them either. Three folders cover every area: `search/`, `seed/` and `test-support/`.
 
 ## Frontend structure
 
@@ -95,13 +96,13 @@ A business area beside the CRM, such as products or invoices, gets a folder of i
 frontend/src/
   app/          router, layout, navigation, query client, the top bar, the remembered sidebar and theme
   api/          one typed client function per endpoint; common.ts has the types any area's records use
-  features/     dashboard/, organizations/, contacts/, deals/, pipeline/, activities/, users/, search/
+  features/     dashboard/, organizations/, contacts/, deals/, pipeline/, activities/, products/, users/, search/
   components/   Button, Dialog, ConfirmDelete, DataTable, Field, AddedBy, Money, DateText, EmptyState…; Pills is the CRM's
   lib/          for any area: formatting, dates, websites, showing a save's errors beside its fields
                 for the CRM: stages (labels, colors, late deals), follow-ups (due soon, overdue), pipeline, meta
   styles/       tokens.css (the brand tokens, light and dark), global.css
 ```
 
-A new area gets its own folder in `features/` and its own types and client functions in `api/`. It imports what's for any area from `api/`, `components/`, `lib/` and `app/`, and never from the CRM's folders in `features/` or the files marked as the CRM's. The general files import nothing from the CRM, except in `app/`, which puts the areas together (the router, the top bar and the record forms).
+A new area gets its own folder in `features/` and its own types and client functions in `api/`. It imports what's for any area from `api/`, `components/`, `lib/` and `app/`, and never from the CRM's folders in `features/` or the files marked as the CRM's. The general files import nothing from the CRM, except in `app/`, which puts the areas together (the router, the top bar and the record forms). `features/search/` covers every area's records.
 
-Routes: `/` Dashboard, `/organizations` and `/organizations/:id`, `/contacts` and `/contacts/:id`, `/deals` and `/deals/:id`, `/pipeline`. The sign-in and name screens have no address of their own: they show in place of any page (U1, U6).
+Routes: `/` Dashboard, `/organizations` and `/organizations/:id`, `/contacts` and `/contacts/:id`, `/deals` and `/deals/:id`, `/pipeline`, `/products` and `/products/:id`. The sign-in and name screens have no address of their own: they show in place of any page (U1, U6).

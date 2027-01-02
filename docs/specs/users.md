@@ -1,6 +1,6 @@
 # Users, sign-in and the user menu
 
-Everyone who signs in shares the same organizations, contacts and deals, and can do everything. There are no roles.
+Everyone who signs in shares the same organizations, contacts, deals and products, and can do everything. There are no roles.
 
 ## Signing in
 
@@ -17,8 +17,8 @@ Everyone who signs in shares the same organizations, contacts and deals, and can
 
 ## Who added what
 
-- **U8** Every organization, contact, deal and activity records who added it and who last changed it. Adding sets both. The backend sets them from the token. Editing, moving a card to another stage or place, marking a follow-up done, and unlinking a record because another was deleted all count as changes. Cards that only shift to make room don't.
-- **U9** Organization, contact and deal pages show "Added by Dana Reyes". So does every timeline entry, and every entry in the dashboard's recent activity shows the name. A stage-change entry shows who moved the deal. Who last changed a record is stored and returned by the API, but no screen shows it.
+- **U8** Every organization, contact, deal, activity and product records who added it and who last changed it. Adding sets both. The backend sets them from the token. Editing, moving a card to another stage or place, marking a follow-up done, archiving or restoring a product, and unlinking a record because another was deleted all count as changes. Cards that only shift to make room don't.
+- **U9** Organization, contact, deal and product pages show "Added by Dana Reyes". So does every timeline entry, and every entry in the dashboard's recent activity shows the name. A stage-change entry shows who moved the deal. Who last changed a record is stored and returned by the API, but no screen shows it.
 - **U10** A changed name shows on everything the person has added, old records included, and changes their initials. Sample records show "Added by Sample data". The name stays on a person's records after they are removed in Supabase.
 
 ## The user menu
