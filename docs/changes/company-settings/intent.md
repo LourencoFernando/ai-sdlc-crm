@@ -17,6 +17,7 @@ A Settings page, opened from the menu under your initials, holds the company's d
 - The company name is required. The other details can be blank, the tax rate and payment terms included. Blank means not set, which is kept distinct from a 0% rate and from 0 days (due on receipt).
 - A new database starts with settings filled in for a made-up company that fits the sample deals.
 - A database that already has the team's records, such as the live one on Supabase, doesn't get the made-up company. Its settings start empty, and the page says nobody has saved them yet.
+- If two people change different settings at the same time, both changes are kept. If they change the same one, the last save wins.
 - The backend checks every value, as well as the page.
 - Every unit test, old and new, runs in under a second on this computer, because CI runs on a much slower machine.
 - No new dependencies unless the plan makes the case for one.

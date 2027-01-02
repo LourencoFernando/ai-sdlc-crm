@@ -32,7 +32,7 @@ browser ── React app (frontend/) ──JSON and token──▶ NestJS (backe
 
 ## Settings
 
-The settings live in `.env`, which git ignores:
+These are the app's own settings. The company settings (see [Company settings](settings.md)) are in the database. The app's live in `.env`, which git ignores:
 
 | Setting | Used by | What it is |
 |---------|---------|------------|
@@ -83,6 +83,8 @@ backend/src/
   domain/       the CRM's rules and record shapes: stages, deals, follow-ups, positions, delete effects, search, dashboard figures
   organizations/, contacts/, deals/, activities/, dashboard/, search/, meta/
                 the CRM's areas, each with its controller and service
+  company-settings/
+                the company settings, which any area can read
   seed/         the sample data
   test-support/ the reset route for the end-to-end tests
 ```
@@ -95,7 +97,7 @@ A business area beside the CRM, such as products or invoices, gets a folder of i
 frontend/src/
   app/          router, layout, navigation, query client, the top bar, the remembered sidebar and theme
   api/          one typed client function per endpoint; common.ts has the types any area's records use
-  features/     dashboard/, organizations/, contacts/, deals/, pipeline/, activities/, users/, search/
+  features/     dashboard/, organizations/, contacts/, deals/, pipeline/, activities/, users/, search/, company-settings/
   components/   Button, Dialog, ConfirmDelete, DataTable, Field, AddedBy, Money, DateText, EmptyState…; Pills is the CRM's
   lib/          for any area: formatting, dates, websites, showing a save's errors beside its fields
                 for the CRM: stages (labels, colors, late deals), follow-ups (due soon, overdue), pipeline, meta
@@ -104,4 +106,4 @@ frontend/src/
 
 A new area gets its own folder in `features/` and its own types and client functions in `api/`. It imports what's for any area from `api/`, `components/`, `lib/` and `app/`, and never from the CRM's folders in `features/` or the files marked as the CRM's. The general files import nothing from the CRM, except in `app/`, which puts the areas together (the router, the top bar and the record forms).
 
-Routes: `/` Dashboard, `/organizations` and `/organizations/:id`, `/contacts` and `/contacts/:id`, `/deals` and `/deals/:id`, `/pipeline`. The sign-in and name screens have no address of their own: they show in place of any page (U1, U6).
+Routes: `/` Dashboard, `/organizations` and `/organizations/:id`, `/contacts` and `/contacts/:id`, `/deals` and `/deals/:id`, `/pipeline`, `/settings`. The sign-in and name screens have no address of their own: they show in place of any page (U1, U6).

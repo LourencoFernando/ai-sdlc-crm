@@ -14,12 +14,13 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 - **Users.** A small sales team, using Accountable every day. Everyone signs in, works on the same records and can do everything. Each record shows who added it.
 - **Other systems.** Supabase, for sign-in and the Postgres database. Accountable runs as one web service on a DigitalOcean droplet and needs an internet connection. In development it uses a local SQLite database and a local sign-in instead.
-- **Sections.** Dashboard (the landing page), Organizations, Contacts, Deals and Pipeline. A search box above every page finds any organization, contact or deal, and a menu under the person's initials holds the theme and signing out.
+- **Sections.** Dashboard (the landing page), Organizations, Contacts, Deals and Pipeline. A search box above every page finds any organization, contact or deal, and a menu under the person's initials holds the theme, the company settings and signing out.
 - **Records.** Organizations (the companies we do business with), contacts (the people we deal with, including leads and customers; a lead is a contact with the lead status), deals (potential sales) and activities (notes, calls and emails with a contact or deal, optionally with a follow-up).
+- **Company settings.** One set for the whole team: the business's name and contact details, sales tax, payment terms, and quote and invoice number prefixes, ready for the quotes and invoices to come.
 
 ### Not in Accountable yet
 
-Roles and permissions; a sign-up page, password reset, or signing in with Google or a magic link; a full history of changes; seeing other people's changes live; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Quotes and invoices, or anything else that uses the company settings; a company logo; more than one tax rate; roles and permissions; a sign-up page, password reset, or signing in with Google or a magic link; a full history of changes; seeing other people's changes live; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Areas
 
@@ -29,6 +30,7 @@ Each requirement has an ID, so tests and reviews can refer to it. The letter say
 |------|-----|----------------|
 | [`docs/specs/general.md`](specs/general.md) | G1–G12 | Starting and seeding the app, saving, money, dates, light and dark mode, several people at once, when the backend can't be reached |
 | [`docs/specs/users.md`](specs/users.md) | U1–U13 | Signing in and out, names, who added what, the user menu and the theme choice, and how they look |
+| [`docs/specs/settings.md`](specs/settings.md) | K1–K8 | The company settings: the fields and their rules, who last changed them, what they start with, and how the page looks |
 | [`docs/specs/search.md`](specs/search.md) | F1–F7 | The top bar's search across organizations, contacts and deals, and how it looks |
 | [`docs/specs/tables.md`](specs/tables.md) | T1–T6 | What the Organizations, Contacts and Deals tables share: search, sorting, paging, row actions, and how they look |
 | [`docs/specs/organizations.md`](specs/organizations.md) | O1–O3 | Organization fields, table columns and page |
@@ -38,7 +40,7 @@ Each requirement has an ID, so tests and reviews can refer to it. The letter say
 | [`docs/specs/activities.md`](specs/activities.md) | A1–A7 | Logging activities, the timeline and how it looks, follow-ups, stage-change entries |
 | [`docs/specs/deleting.md`](specs/deleting.md) | X1–X5 | What deleting each kind of record does to the records linked to it |
 | [`docs/specs/dashboard.md`](specs/dashboard.md) | B1–B8 | The headline figures, charts, sales funnel, follow-ups and recent activity, and how they look |
-| [`docs/specs/sample-data.md`](specs/sample-data.md) | S1–S5 | What the sample data contains |
+| [`docs/specs/sample-data.md`](specs/sample-data.md) | S1–S6 | What the sample data contains |
 | [`docs/specs/architecture.md`](specs/architecture.md) | — | How the frontend, backend and database fit together, token and request checks, settings, deployment, libraries, frontend folders and routes |
 | [`docs/specs/data-and-api.md`](specs/data-and-api.md) | — | The database tables and their rules, and every API endpoint |
 | [`docs/specs/look-and-feel.md`](specs/look-and-feel.md) | — | Brand tokens, layout, sidebar and top bar, record pages, dialogs, messages, dark mode, formatting and accessibility |

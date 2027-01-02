@@ -270,9 +270,9 @@ Surface, fixed to the left edge, full height, 240px wide. From the top: the Acco
 Runs across the top of the content, straight on the canvas: 16px above and below, the page's 32px side padding, and no background, outline or line of its own. It scrolls away with the page. On the left, the search field: a 40px pill, 400px wide, Surface with a 1px Border outline and a search icon. Its results open below it at the same width, Raised with a 12px radius and the overlay shadow, in groups with a small Muted text label. Each result has its section's icon, its name in label weight and a second line in Muted text, and the highlighted one is on Surface hover. On the right, a 32px avatar button.
 
 ### User Menu
-**Role:** The person's name, theme and signing out
+**Role:** The person's name, theme, company settings and signing out
 
-Opens from the avatar button, aligned to its right edge. Raised, 12px radius, overlay shadow, 240px wide, in three groups with 1px Divider lines between them: the name in label weight with the email below in Muted text; "Theme" as a small Muted text label above Light, Dark and System, each with a Lucide icon, and a Violet text check on the current one; then "Change name" and "Sign out". Rows are 34px high, on Surface hover when highlighted.
+Opens from the avatar button, aligned to its right edge. Raised, 12px radius, overlay shadow, 240px wide, in three groups with 1px Divider lines between them: the name in label weight with the email below in Muted text; "Theme" as a small Muted text label above Light, Dark and System, each with a Lucide icon, and a Violet text check on the current one; then "Settings", "Change name" and "Sign out", each with a Lucide icon. Rows are 34px high, on Surface hover when highlighted.
 
 ### Logo
 The mark is a ring in solid Violet: 24px across with a 5px stroke. Beside it, the wordmark "Accountable" in Text color, Poppins 18px weight 600. Collapsed, only the ring shows. The ring is Violet in both modes. The logo uses no gradient and no other color.

@@ -2,7 +2,7 @@
 
 The look follows the brand skill and its `DESIGN.md`, which take priority over any general design guidance. The brand's Avoid and Tone sections take priority over `DESIGN.md`.
 
-The mockups are in `docs/mockups/2-pipeline-first/` (dashboard, pipeline and contacts, light mode) and `docs/mockups/3-dark-mode/` (the same screens with the token names and the Dark mode switch, dark by default; `?theme=light` shows light mode), and the Screens section below and the Screen sections of the dashboard, tables, pipeline, activities, users and search files describe them. The mockups come from before the top bar, so they lack it and still show the Dark mode switch in the sidebar. Where a mockup and this spec disagree, the spec wins.
+The mockups are in `docs/mockups/2-pipeline-first/` (dashboard, pipeline and contacts, light mode) and `docs/mockups/3-dark-mode/` (the same screens with the token names and the Dark mode switch, dark by default; `?theme=light` shows light mode), and the Screens section below and the Screen sections of the dashboard, tables, pipeline, activities, users, settings and search files describe them. The mockups come from before the top bar, so they lack it and still show the Dark mode switch in the sidebar. Where a mockup and this spec disagree, the spec wins.
 
 ## Brand reference
 
@@ -31,13 +31,13 @@ In short:
 
 ## Screens
 
-The dashboard, tables, timeline, pipeline, sign-in, user menu and search screens are in their own area files.
+The dashboard, tables, timeline, pipeline, sign-in, user menu, company settings and search screens are in their own area files.
 
 **Record pages.** A header panel with the record's name as the page title, its key facts as label and value pairs, "Added by Dana Reyes" in muted text below them, its status or stage pill, and Edit and Delete. Below it, two columns: on the left, the linked records (contacts and deals as compact lists); on the right, the timeline with "Log activity" at the top.
 
 **Dialogs.** Forms and confirmations open in a centered dialog on the raised surface with a 24px radius, `--shadow-overlay`, a dimmed backdrop, and Cancel (outlined pill) and the main action (filled pill) bottom right. A delete confirmation uses an Alert fill "Delete" button and lists the effects as plain sentences.
 
-**Unsaved changes.** Closing a form that has changes, with Cancel, Escape, the close button or a click on the backdrop, asks "Discard your changes?" with "Keep editing" (outlined pill, focused) and "Discard" (Alert pill). A form with no changes closes straight away. Leaving the page or refreshing with a form open and changed shows the browser's own leave warning.
+**Unsaved changes.** Closing a form that has changes, with Cancel, Escape, the close button or a click on the backdrop, asks "Discard your changes?" with "Keep editing" (outlined pill, focused) and "Discard" (Alert pill). A form with no changes closes straight away. Leaving the page or refreshing with a form open and changed shows the browser's own leave warning. The company settings are a form on a page rather than in a dialog, so going to another page asks the same question (K8).
 
 **Feedback.** Saving shows a short message in the corner ("Deal saved"), with no exclamation marks. Form errors appear under their field in Alert red. Saved messages and tooltips use the inverse colors. Loading shows soft placeholders in the divider color, in the shape of the content.
 
@@ -58,7 +58,8 @@ The design, here and in the other area files, holds in both modes: dark mode kee
 
 - **Money:** `USD 12,500`, whole dollars, using `Intl.NumberFormat("en-US", { style: "currency", currency: "USD", currencyDisplay: "code", maximumFractionDigits: 0 })`. Short form on charts and pipeline columns: `USD 1.2M`, `USD 85K`.
 - **Dates:** `Nov 20, 2026` in tables and record details. Pipeline cards, timelines, follow-ups and recent activity leave out the year when it's the current one: `Nov 20`. On timelines and follow-ups, add "Today", "Tomorrow" or "3 days overdue" where it helps.
-- **Percentages:** `75%`.
+- **Times:** only on the company settings, after the date: `Jan 2, 2027 at 3:45 PM`.
+- **Percentages:** `75%`. A tax rate shows up to three decimal places, without trailing zeros: `8.875%`, `8%`.
 - **Labels:** short, in sentence case, in plain business English: "New deal", "Log activity", "Mark done", "No deals match your search".
 
 ## Accessibility

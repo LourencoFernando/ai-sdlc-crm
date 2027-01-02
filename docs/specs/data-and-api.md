@@ -9,8 +9,10 @@
 | `contacts` | `id`, `first_name`, `last_name`, `email` (unique when not null), `phone`, `job_title`, `organization_id` (nullable FK), `status` (`lead`, `qualified`, `customer`), `added_by_id` (FK, required), `updated_by_id` (FK, required), `created_at`, `updated_at` |
 | `deals` | `id`, `name`, `organization_id` (FK, required), `contact_id` (nullable FK), `stage` (`new`, `qualified`, `proposal`, `negotiation`, `won`, `lost`), `value` (integer dollars), `probability` (integer 0–100), `close_date` (date), `position` (integer, order within its stage), `added_by_id` (FK, required), `updated_by_id` (FK, required), `created_at`, `updated_at` |
 | `activities` | `id`, `kind` (`note`, `call`, `email`, `stage_change`), `contact_id` (nullable FK), `deal_id` (nullable FK), `description`, `occurred_on` (date), `follow_up_on` (nullable date), `done` (bool), `from_stage`, `to_stage` (stage changes only), `added_by_id` (FK, required), `updated_by_id` (FK, required), `created_at`, `updated_at` |
+| `company_settings` | `id` (always 1), `company_name`, `address`, `email`, `phone`, `tax_label`, `tax_rate` (integer thousandths of a percent, so 8.875% is 8875), `payment_terms_days` (integer), `quote_prefix`, `invoice_prefix`, `updated_by_id` (FK, required), `created_at`, `updated_at`. Everything from `address` to `invoice_prefix` is nullable, and null means not set (K3) |
 
 - A row in `users` is added when someone gives their name (U6). `added_by_id` and `updated_by_id` point to it, and rows in `users` are never deleted. Emails and passwords stay in Supabase Auth. The "Sample data" person has a fixed id that Supabase never gives out, and the sample data loads by itself only while `users` and the records are all empty (G4). The SQLite migration credits any records already in a local database to "Sample data", because nobody was signed in when they were added.
+- `company_settings` has one row at most, with a fixed id so there can't be two. The migration adds the table empty, and the row arrives with the sample data in a new database (K6) or with the first save. The tax rate is a whole number so both databases keep it exactly.
 - An activity must have a contact, a deal or both. `stage_change` activities have a deal, no contact and no follow-up.
 - The stage probabilities live in one shared constant in the backend, which the API also exposes so the frontend never has its own copy.
 - Indexes on every foreign key, on `deals (stage, position)` and on `activities (follow_up_on, done)`.
@@ -23,6 +25,8 @@ Everything is under `/api` and uses JSON. Every route needs a signed-in person's
 |-----------------|---------|
 | `GET /api/me` | The signed-in person's name and email; the name is null until they give it |
 | `PUT /api/me` | `{name}`: saves the signed-in person's own name, the first time and when they change it |
+| `GET /api/settings` | The company settings: `companyName`, `address`, `email`, `phone`, `taxLabel`, `taxRate` (the percentage as a number, such as 8.875), `paymentTermsDays`, `quotePrefix`, `invoicePrefix`, `updatedBy` (`{id, name}`) and `updatedAt` (a UTC timestamp). Every one is null until the first save |
+| `PATCH /api/settings` | Saves the fields sent (K2–K4, K7) and returns all the settings as GET does. A field left out stays as it is, and null saves it as not set. The company name can't be null, and the first save must include it. A request with no settings in it changes nothing, so who last changed them stays the same. `updatedBy` and `updatedAt` in a request are ignored |
 | `GET /api/search?q=` | Up to 5 organizations, contacts and deals each, with the total matches of each (F1–F4) |
 | `GET /api/meta` | Stages, their probabilities and the industry list |
 | `GET/POST /api/organizations`, `GET/PATCH/DELETE /api/organizations/{id}` | Organizations, with counts and open pipeline in the list |

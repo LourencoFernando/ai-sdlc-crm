@@ -1,6 +1,6 @@
 # Users, sign-in and the user menu
 
-Everyone who signs in shares the same organizations, contacts and deals, and can do everything. There are no roles.
+Everyone who signs in shares the same organizations, contacts, deals and company settings, and can do everything. There are no roles.
 
 ## Signing in
 
@@ -18,12 +18,12 @@ Everyone who signs in shares the same organizations, contacts and deals, and can
 ## Who added what
 
 - **U8** Every organization, contact, deal and activity records who added it and who last changed it. Adding sets both. The backend sets them from the token. Editing, moving a card to another stage or place, marking a follow-up done, and unlinking a record because another was deleted all count as changes. Cards that only shift to make room don't.
-- **U9** Organization, contact and deal pages show "Added by Dana Reyes". So does every timeline entry, and every entry in the dashboard's recent activity shows the name. A stage-change entry shows who moved the deal. Who last changed a record is stored and returned by the API, but no screen shows it.
+- **U9** Organization, contact and deal pages show "Added by Dana Reyes". So does every timeline entry, and every entry in the dashboard's recent activity shows the name. A stage-change entry shows who moved the deal. Who last changed a record is stored and returned by the API, but no screen shows it. The company settings are the other way round: their page shows who last changed them (K5), and nobody is recorded as adding them.
 - **U10** A changed name shows on everything the person has added, old records included, and changes their initials. Sample records show "Added by Sample data". The name stays on a person's records after they are removed in Supabase.
 
 ## The user menu
 
-- **U11** A round button with the person's initials, at the right of the top bar, opens a menu with their name and email, the theme choice, "Change name" and "Sign out".
+- **U11** A round button with the person's initials, at the right of the top bar, opens a menu with their name and email, the theme choice, "Settings", "Change name" and "Sign out". "Settings" opens the company settings (see [Company settings](settings.md)).
 - **U12** The theme is Light, Dark or System, with the current one marked. Choosing one applies it at once and is remembered per browser (see G11). The menu stays open, so the person can see the change and try another.
 - **U13** "Sign out" ends the session in this browser only, clears the loaded data from memory and shows the sign-in screen. The theme choice is kept.
 
@@ -33,4 +33,4 @@ Everyone who signs in shares the same organizations, contacts and deals, and can
 
 **Your name.** The same panel, with "What's your name?" in heading size, the line "Your team sees it on the records you add." in muted text, a Name field, a primary "Continue" button, and "Sign out" as a Violet text link below.
 
-**User menu.** The button is a 32px avatar: Violet text initials on Periwinkle Wash. The menu sits on the raised surface with a 12px radius and `--shadow-overlay`, aligned to the button's right edge. It shows the name in label weight with the email below in muted text; then "Theme" as a small muted label above three rows, Light (sun icon), Dark (moon) and System (monitor), with a Violet text check on the current one; then "Change name" (pencil icon) and "Sign out". Divider lines separate the three groups. "Change name" opens a dialog with the Name field filled in, Cancel and "Save", and saving says "Name saved".
+**User menu.** The button is a 32px avatar: Violet text initials on Periwinkle Wash. The menu sits on the raised surface with a 12px radius and `--shadow-overlay`, aligned to the button's right edge. It shows the name in label weight with the email below in muted text; then "Theme" as a small muted label above three rows, Light (sun icon), Dark (moon) and System (monitor), with a Violet text check on the current one; then "Settings" (gear icon), "Change name" (pencil) and "Sign out". Divider lines separate the three groups. "Change name" opens a dialog with the Name field filled in, Cancel and "Save", and saving says "Name saved".

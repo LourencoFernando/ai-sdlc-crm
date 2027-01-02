@@ -5,3 +5,4 @@
 - **S3** Activities spread over the past year, with about 8 follow-ups due soon, 5 overdue and some done. Each deal that isn't New has stage-change entries that match its stage.
 - **S4** Names, companies, values and descriptions read as realistic B2B sales. Every date is relative to the day the seed runs, so "due soon" and "running late" never go stale.
 - **S5** Every sample record is added by a person named "Sample data", who can't sign in.
+- **S6** The company settings are filled in for a made-up business software company that could have sold the sample deals, and were last changed by "Sample data" when the seed ran: Larkfield Systems, 48 Alder Street, Suite 300, New York, NY 10013, billing@larkfield.example, +1 212 555 0198, Sales tax at 8.875%, payment in 30 days, and the prefixes QT- and INV-.

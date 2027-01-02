@@ -106,3 +106,4 @@ The data lives in `data/accountable.db`. Set `ACCOUNTABLE_DB` to use another fil
   Seen once:
   - The `prepare` branch was cut from a local `main` that was behind GitHub's, so it lacked the multi-user work (found before any code was written; the person had the branch made again from the updated `main`).
   - The tooltip tests waited 0.7 seconds for the app's own delay inside a limit of 1 second, which only a busy computer would have shown (found by timing the tests with two runs at once).
+- 2027-01-02: Wrote the intent for `company-settings` and updated the spec to match, with a new area file, `docs/specs/settings.md` (K1–K8). No code yet. Next: the plan.
